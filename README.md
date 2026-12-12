@@ -129,4 +129,6 @@ To try it in the site, add it to `/www/app/mix.exs` with `local_or_hex`, as
 boot the app with `PHX_SERVER=false`. Tests run against the postgres-test server
 (the `PG*` variables are set).
 
-Do not publish to Hex, create a GitHub repository or push until the owner asks.
+The repository is `BeamLabEU/phoenix_kit_agent_threads` on GitHub, created by
+the owner on 2026-12-12. Push to it when the owner asks. Do not publish to Hex
+until the owner asks.
