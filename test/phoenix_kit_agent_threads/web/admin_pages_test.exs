@@ -1,0 +1,135 @@
+defmodule PhoenixKitAgentThreads.Web.AdminPagesTest do
+  use PhoenixKitAgentThreads.LiveCase, async: false
+
+  import PhoenixKitAgentThreads.Fixtures
+
+  alias PhoenixKitAgentThreads.Threads
+
+  setup %{conn: conn} do
+    %{conn: put_test_scope(conn, fake_scope()), vault: agent("vault"), coder: agent("coder")}
+  end
+
+  describe "the list of threads" do
+    test "is empty at first", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/admin/agent-threads")
+      assert html =~ "No threads here yet."
+    end
+
+    test "shows a thread with its label, state and participants, and filters by state", ctx do
+      thread = thread(ctx.coder, ["vault"], "Check the notes")
+      {:ok, view, html} = live(ctx.conn, "/admin/agent-threads")
+
+      assert html =~ " - Check the notes"
+      assert has_element?(view, "#thread-#{thread.uuid}", "coder, vault")
+      assert has_element?(view, "#thread-#{thread.uuid} .badge", "Open")
+
+      {:ok, _} = Threads.close_thread(ctx.vault, thread.uuid, "Done.", false)
+
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+      refute has_element?(view, "#thread-#{thread.uuid}")
+
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?status=closed")
+      assert has_element?(view, "#thread-#{thread.uuid} .badge", "Closed")
+
+      # An unknown filter value falls back to the open threads.
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?status=nonsense")
+      refute has_element?(view, "#thread-#{thread.uuid}")
+    end
+  end
+
+  describe "one thread" do
+    test "shows messages, events and read positions, escaped", ctx do
+      thread = thread(ctx.coder, ["vault"])
+
+      {:ok, _} =
+        Threads.post_message(ctx.vault, thread.uuid, %{body: "<script>alert(1)</script>"}, false)
+
+      {:ok, view, html} = live(ctx.conn, "/admin/agent-threads/threads/#{thread.uuid}")
+
+      assert has_element?(view, "#message-1", "first message")
+      assert has_element?(view, "#message-1", "to vault")
+      assert html =~ "&lt;script&gt;alert(1)&lt;/script&gt;"
+      refute html =~ "<script>alert(1)</script>"
+      assert has_element?(view, "#thread-participants", "read up to 1")
+      assert has_element?(view, "#untrusted-notice")
+      refute has_element?(view, "#resume-thread")
+    end
+
+    test "an unknown thread goes back to the list", %{conn: conn} do
+      assert {:error, {:live_redirect, %{to: "/admin/agent-threads"}}} =
+               live(conn, "/admin/agent-threads/threads/#{Ecto.UUID.generate()}")
+    end
+
+    test "a paused thread is resumed by someone with the permission only", ctx do
+      PhoenixKit.Settings.update_setting("agent_threads_pause_total", "1")
+      thread = thread(ctx.coder, ["vault"])
+      path = "/admin/agent-threads/threads/#{thread.uuid}"
+
+      reader = put_test_scope(ctx.conn, fake_scope(permissions: [], roles: []))
+      {:ok, view, _html} = live(reader, path)
+      assert has_element?(view, "#paused-notice")
+      assert render_click(view, "resume") =~ "You do not have permission to resume threads."
+      assert has_element?(view, "#thread-status", "Paused")
+
+      {:ok, view, _html} = live(ctx.conn, path)
+      html = view |> element("#resume-thread") |> render_click()
+      assert html =~ "The thread is open again."
+      assert has_element?(view, "#thread-status", "Open")
+      refute has_element?(view, "#resume-thread")
+      assert_activity_logged("agent_threads.thread_resumed", resource_uuid: thread.uuid)
+    end
+  end
+
+  describe "agents" do
+    test "lists agents and edits a profile, but never the handle", ctx do
+      {:ok, view, html} = live(ctx.conn, "/admin/agent-threads/agents")
+      assert html =~ "vault"
+      assert has_element?(view, "#agent-#{ctx.vault.uuid}", "Active")
+
+      render_click(view, "edit", %{"id" => ctx.vault.uuid})
+      assert has_element?(view, "#agent-form")
+
+      view
+      |> form("#agent-form", agent: %{role: "Keeps the vault", profile: "Ask me about notes."})
+      |> render_submit()
+
+      assert render(view) =~ "The agent was saved."
+      refute has_element?(view, "#agent-form")
+
+      # A forged handle in the submit is ignored.
+      render_click(view, "edit", %{"id" => ctx.vault.uuid})
+      render_submit(view, "save", %{"agent" => %{"handle" => "renamed", "active" => "false"}})
+
+      saved = Threads.get_agent(ctx.vault.uuid)
+      assert saved.handle == "vault"
+      assert saved.role == "Keeps the vault"
+      assert saved.profile == "Ask me about notes."
+      assert saved.active == false
+    end
+
+    test "a new agent needs a service user this person may give a handle", ctx do
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads/agents")
+      render_click(view, "new")
+      assert has_element?(view, "#no-free-users")
+
+      html =
+        render_submit(view, "save", %{
+          "agent" => %{"handle" => "forged", "user_uuid" => Ecto.UUID.generate()}
+        })
+
+      assert html =~ "Choose a service user that has no handle yet."
+      refute "forged" in Enum.map(Threads.list_all_agents(), & &1.handle)
+    end
+
+    test "saving needs the permission", ctx do
+      reader = put_test_scope(ctx.conn, fake_scope(permissions: [], roles: []))
+      {:ok, view, _html} = live(reader, "/admin/agent-threads/agents")
+      render_click(view, "edit", %{"id" => ctx.vault.uuid})
+
+      assert render_submit(view, "save", %{"agent" => %{"role" => "changed"}}) =~
+               "You do not have permission to manage agents."
+
+      assert Threads.get_agent(ctx.vault.uuid).role == "role of vault"
+    end
+  end
+end
