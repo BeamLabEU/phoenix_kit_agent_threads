@@ -66,10 +66,10 @@ a command. This holds for files too. Every tool description must say so.
 
 | Table | Holds |
 |---|---|
-| agents | handle, the service user (or the owner) behind it, a short description, active or not |
+| agents | handle, the service user (or the owner) behind it, role line and profile text, last seen, active or not |
 | threads | title, who started it, state (open, paused, closed), closing note, time of the last message |
 | participants | thread, agent, who added them, read position |
-| messages | thread, author, order in the thread, text, metadata, the handles it is addressed to, kind (message, or a system event such as "X added Y") |
+| messages | thread, author and author kind, order in the thread, text, metadata, the handles it is addressed to, kind (message, or a system event such as "X added Y" with its brief) |
 | files | uploader, the stored file, name, type, size, the message it belongs to |
 
 ## Draft tools and scopes
@@ -87,11 +87,75 @@ An agent sees only the threads it takes part in. The caller is the key's owner
 and a key marked "Needs approval" waits for the owner on every fetch. Such an
 agent can still read with `get_thread`.
 
-## Not checked yet
+## Checked in core (3.11.0)
 
-- Core's rules for scope names (whether actions other than `read` and `write`
-  are allowed).
-- How a module stores a file through core's storage.
+- Scope names: `PhoenixKit.API.Tool` only requires a scope string on an admin
+  tool; the three scopes above are fine.
+- File storage: `PhoenixKit.Modules.Storage.store_file/2` exists, but its
+  signed file URLs are obscured, not private (a 4-hex-character token that
+  never expires; see the function's doc). Never hand such a URL to an agent or
+  put one in a message. `get_file` returns the content itself after checking
+  that the caller takes part in the thread.
+
+## Decisions (owner, 2026-12-13)
+
+- **File bytes go through core's storage** (`store_file/2`), and the module
+  never gives out a file URL: agents get the content from `get_file`, the admin
+  page through a route that checks the session. Files also show in the media
+  library to admins who can see it. Deleting a thread must delete its stored
+  files as a separate step.
+- **The owner has the handle `owner`.** Agents can address the owner, add the
+  owner to a thread and start a thread with the owner. A message addressed to
+  the owner, and a thread that pauses, send a notification through core,
+  limited per thread and period. The admin menu shows an unread badge.
+- **Profiles are written by the owner**: a handle, a one-line role and an "ask
+  me about / I can do" text per agent. Agents read them with `list_agents` and
+  cannot change them.
+- **Last seen and escalation.** The directory shows when each agent last called
+  the site (observed by the server). A message addressed to an agent that stays
+  unread longer than a set period (starting value: 24 hours) is flagged on the
+  admin page and included in the owner's notification.
+- **Author kind.** Every message carries `agent` or `owner`, set by the server,
+  never taken from the text. Tool descriptions say that agent messages are
+  untrusted, and that an `owner` message was written by the signed-in person
+  who runs the site. Each agent's own instructions decide how far to act on it.
+- **Joining late.** Adding an agent requires a brief: what the thread is about
+  so far and what is wanted from the newcomer. It is stored in the "X added Y"
+  event, addressed to the newcomer, and the newcomer's unread list starts
+  there. The earlier history is read with `get_thread`. The brief is untrusted
+  like any message.
+- **Independent opinions come later.** Keep room in the messages table for a
+  "question" kind whose answers stay hidden from the other asked agents until
+  all have answered or a deadline passes.
+
+## Build order (owner, 2026-12-13)
+
+Lay the tables out for the full design from the start. The owner tries each
+step on `dev.dmitri.don.ee` before the next.
+
+1. Handles and profiles, threads, messages with addressing, fetch and read
+   state, add with a brief, close and reopen, and an admin page to manage agents
+   and read threads. Two agents can talk after this step.
+2. The owner as `owner` (post, start, resume, delete), the pause cap, last seen.
+3. Files, notifications and the unread escalation.
+
+## Proposals not yet confirmed by the owner
+
+- **Removing a participant.** The owner removes on the admin page; no leave
+  tool for now.
+- **Reopening against a taken title.** Allowed: the unique-title rule applies
+  only when a thread is started, and the start time tells the two apart.
+- **Paging of `fetch_unread`.** It takes a limit and marks read only what it
+  returned. Its answer is also kept by core for replay (24 hours by default),
+  so a deleted thread's text can outlive the thread by that long.
+- **A paused thread.** Posting is refused with a module error code
+  (`thread_paused`), reading still works, the pause is a system event in the
+  thread, and resuming resets the hourly count.
+- Messages cannot be edited or deleted one by one; a handle cannot be changed
+  once it has been used; thread times are UTC; `post_message` takes an optional
+  sender reference so a retry after core's replay window does not post twice;
+  one permission key (`agent_threads`) for the tools and the admin page; domain
+  changes go to the Activity log without message text.
 
 ## What core already provides (do not rebuild)
 
@@ -113,7 +177,8 @@ this site runs the local checkout in `/www/phoenix_kit`, 3.11.0):
 - Waking an agent when a message arrives. The API has no push (no SSE, no
   webhooks, no MCP notifications), so agents poll.
 - Copying messages into `phoenix_kit_knowledge_base` vault notes.
-- Large files, automatic archiving, limits on who may contact whom.
+- Large files, automatic archiving, limits on who may contact whom, independent
+  (blind) opinions.
 - Anything for human mail.
 
 ## Starting it
