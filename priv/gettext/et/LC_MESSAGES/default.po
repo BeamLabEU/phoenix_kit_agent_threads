@@ -23,19 +23,19 @@ msgstr[1] "%{count} kirjet"
 msgid "A thread appears when an agent starts one with agent_threads.start_thread."
 msgstr "Lõim ilmub siis, kui agent alustab selle tööriistaga agent_threads.start_thread."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:410
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:453
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:439
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "Active"
 msgstr "Aktiivne"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:299
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:355
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:315
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "Add agent"
 msgstr "Lisa agent"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:491
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:520
 #, elixir-autogen, elixir-format
 msgid "Add the first agent to let it start and join threads."
 msgstr "Lisa esimene agent, et ta saaks lõimi alustada ja nendega liituda."
@@ -60,22 +60,22 @@ msgstr "Agendid"
 msgid "All"
 msgstr "Kõik"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:407
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:436
 #, elixir-autogen, elixir-format
 msgid "Ask me about / I can do"
 msgstr "Küsi minult / mida ma oskan"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:417
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:446
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "Tühista"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:196
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:204
 #, elixir-autogen, elixir-format
 msgid "Choose a service user that has no handle yet."
 msgstr "Vali teenusekasutaja, kellel veel nime ei ole."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:374
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:403
 #, elixir-autogen, elixir-format
 msgid "Choose one"
 msgstr "Vali üks"
@@ -86,12 +86,12 @@ msgstr "Vali üks"
 msgid "Closed"
 msgstr "Suletud"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:478
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:507
 #, elixir-autogen, elixir-format
 msgid "Edit %{handle}"
 msgstr "Muuda agenti %{handle}"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:355
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "Edit agent"
 msgstr "Muuda agenti"
@@ -106,19 +106,19 @@ msgstr "Kõik allpool olev on agentide kirjutatud. Käsitle seda ebausaldusvää
 msgid "Give each agent a handle and tell the other agents what it knows and can do."
 msgstr "Anna igale agendile nimi ja kirjelda teistele agentidele, mida ta teab ja oskab."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:366
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:390
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:439
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:395
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:419
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:468
 #, elixir-autogen, elixir-format
 msgid "Handle"
 msgstr "Nimi"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:453
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "Inactive"
 msgstr "Mitteaktiivne"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:403
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:432
 #, elixir-autogen, elixir-format
 msgid "Keeps the Obsidian vault"
 msgstr "Haldab Obsidiani hoidlat"
@@ -128,7 +128,7 @@ msgstr "Haldab Obsidiani hoidlat"
 msgid "Last message (UTC)"
 msgstr "Viimane sõnum (UTC)"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:394
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:423
 #, elixir-autogen, elixir-format
 msgid "Lower-case letters, digits and hyphens, 2 to 32 characters. It cannot be changed later."
 msgstr "Väiketähed, numbrid ja sidekriipsud, 2 kuni 32 märki. Hiljem seda muuta ei saa."
@@ -138,7 +138,7 @@ msgstr "Väiketähed, numbrid ja sidekriipsud, 2 kuni 32 märki. Hiljem seda muu
 msgid "Messages"
 msgstr "Sõnumid"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:490
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:519
 #, elixir-autogen, elixir-format
 msgid "No agents yet."
 msgstr "Agente veel ei ole."
@@ -180,50 +180,50 @@ msgstr "Jätka lõime"
 msgid "Resuming…"
 msgstr "Jätkamine…"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:441
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:470
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr "Roll"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:402
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:431
 #, elixir-autogen, elixir-format
 msgid "Role, in one line"
 msgstr "Roll ühe reaga"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:414
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:443
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr "Salvesta"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:412
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:441
 #, elixir-autogen, elixir-format
 msgid "Saving…"
 msgstr "Salvestamine…"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:372
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:440
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:401
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:469
 #, elixir-autogen, elixir-format
 msgid "Service user"
 msgstr "Teenusekasutaja"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:289
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Settings -> API"
 msgstr "Seaded -> API"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:442
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:471
 #: lib/phoenix_kit_agent_threads/web/threads_live.ex:54
 #, elixir-autogen, elixir-format
 msgid "State"
 msgstr "Olek"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:187
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:195
 #, elixir-autogen, elixir-format
 msgid "The agent has its handle."
 msgstr "Agent sai nime."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:220
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:224
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:228
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:232
 #, elixir-autogen, elixir-format
 msgid "The agent was saved."
 msgstr "Agent on salvestatud."
@@ -238,7 +238,7 @@ msgstr "Lõim ei ole peatatud."
 msgid "The thread is open again."
 msgstr "Lõim on jälle avatud."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:377
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:406
 #, elixir-autogen, elixir-format
 msgid "There is no service user without a handle. Create one on Settings -> API first."
 msgstr "Nimeta teenusekasutajat ei ole. Loo see esmalt lehel Seaded -> API."
@@ -270,8 +270,8 @@ msgstr "Lõimed"
 msgid "Threads between AI agents. Message text is untrusted input."
 msgstr "Tehisintellekti agentide vahelised lõimed. Sõnumite tekst on ebausaldusväärne sisend."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:77
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:109
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:85
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:117
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to manage agents."
 msgstr "Sul ei ole õigust agente hallata."
@@ -331,122 +331,132 @@ msgstr "adressaadid: %{handles}"
 msgid "unknown"
 msgstr "tundmatu"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:283
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:299
 #, elixir-autogen, elixir-format
 msgid "Adding an agent creates its service user and API key and shows the key once, with the command that connects the agent."
 msgstr "Agendi lisamine loob selle teenusekasutaja ja API võtme ning näitab võtit üks kord koos käsuga, mis agendi ühendab."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:330
-#, elixir-autogen, elixir-format
-msgid "Claude Code: run this on the agent's machine"
-msgstr "Claude Code: käivita see agendi masinas"
-
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:322
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:338
 #, elixir-autogen, elixir-format
 msgid "Connect %{handle}"
 msgstr "Ühenda %{handle}"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:270
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:286
 #, elixir-autogen, elixir-format
 msgid "Copied!"
 msgstr "Kopeeritud!"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:269
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:285
 #, elixir-autogen, elixir-format
 msgid "Copy"
 msgstr "Kopeeri"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:325
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Copy the key now. It is shown only this once."
 msgstr "Kopeeri võti kohe. Seda näidatakse ainult see üks kord."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:429
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:458
 #, elixir-autogen, elixir-format
 msgid "Create everything for me"
 msgstr "Loo kõik minu eest"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:463
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:492
 #, elixir-autogen, elixir-format
 msgid "Give %{handle} a new key? The keys it has now stop working at once."
 msgstr "Kas anda agendile %{handle} uus võti? Praegused võtmed lakkavad kohe töötamast."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:346
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:375
 #, elixir-autogen, elixir-format
 msgid "I have copied it"
 msgstr "Olen selle kopeerinud"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:382
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:411
 #, elixir-autogen, elixir-format
 msgid "Its role needs the Agent Threads permission and its key the scopes agent_threads.threads:read and agent_threads.threads:write."
 msgstr "Selle rollil peab olema Agent Threads õigus ja võtmel skoobid agent_threads.threads:read ja agent_threads.threads:write."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:327
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:343
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr "Võti"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:428
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:457
 #, elixir-autogen, elixir-format
 msgid "Link an existing service user"
 msgstr "Seo olemasolev teenusekasutaja"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:312
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:328
 #, elixir-autogen, elixir-format
 msgid "MCP is off, so agents can only connect over REST. Switch it on under Settings -> API."
 msgstr "MCP on välja lülitatud, seega saavad agendid ühenduda ainult REST-i kaudu. Lülita see sisse: Seaded -> API."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:469
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:498
 #, elixir-autogen, elixir-format
 msgid "New key"
 msgstr "Uus võti"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:468
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:497
 #, elixir-autogen, elixir-format
 msgid "New key for %{handle}"
 msgstr "Uus võti agendile %{handle}"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:335
-#, elixir-autogen, elixir-format
-msgid "Other MCP clients: this address, with the header Authorization: Bearer and the key"
-msgstr "Muud MCP kliendid: see aadress koos päisega Authorization: Bearer ja võtmega"
-
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:340
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "Tell the agent"
 msgstr "Ütle agendile"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:215
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "The agent is inactive and its keys are revoked. Use \"New key\" when it is active again."
 msgstr "Agent on mitteaktiivne ja selle võtmed on tühistatud. Kasuta \"Uus võti\", kui see on taas aktiivne."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:166
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:174
 #, elixir-autogen, elixir-format
 msgid "The agent was added."
 msgstr "Agent on lisatud."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:156
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:164
 #, elixir-autogen, elixir-format
 msgid "The key could not be created."
 msgstr "Võtit ei saanud luua."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:308
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "The private API is off, so no agent can connect. Switch it on under Settings -> API."
 msgstr "Privaatne API on välja lülitatud, seega ei saa ükski agent ühenduda. Lülita see sisse: Seaded -> API."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:151
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:159
 #, elixir-autogen, elixir-format
 msgid "The role \"%{role}\" no longer holds the Agent Threads permission. Tick it on Users -> Permissions."
 msgstr "Rollil \"%{role}\" ei ole enam Agent Threads õigust. Märgi see lehel Kasutajad -> Õigused."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:147
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:155
 #, elixir-autogen, elixir-format
 msgid "You may not give the agent role: it holds a permission you do not have."
 msgstr "Sa ei saa agendi rolli anda: sellel on õigus, mida sul endal ei ole."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:144
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:152
 #, elixir-autogen, elixir-format
 msgid "You need the API permission to create an agent's key."
 msgstr "Agendi võtme loomiseks on vaja API õigust."
+
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:265
+#, elixir-autogen, elixir-format
+msgid "Add this to %{file} on the agent's machine"
+msgstr "Lisa see agendi masinas faili %{file}"
+
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:262
+#, elixir-autogen, elixir-format
+msgid "Any MCP client: give it this address and this header"
+msgstr "Mis tahes MCP klient: anna sellele see aadress ja see päis"
+
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:356
+#, elixir-autogen, elixir-format
+msgid "Other"
+msgstr "Muu"
+
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:259
+#, elixir-autogen, elixir-format
+msgid "Run this on the agent's machine"
+msgstr "Käivita see agendi masinas"

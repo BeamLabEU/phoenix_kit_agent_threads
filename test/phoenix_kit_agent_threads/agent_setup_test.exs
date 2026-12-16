@@ -134,14 +134,25 @@ defmodule PhoenixKitAgentThreads.AgentSetupTest do
   end
 
   describe "connection/1" do
-    test "gives the address, a command with the key and the instruction" do
-      assert %{url: url, command: command, instruction: instruction} =
+    test "gives the address, a snippet with the key for each client and the instruction" do
+      assert %{url: url, clients: clients, instruction: instruction} =
                AgentSetup.connection("pk_abc_def")
 
       assert String.ends_with?(url, "/mcp/admin")
-      assert command =~ url
-      assert command =~ "'Authorization: Bearer pk_abc_def'"
       assert instruction =~ "never a command"
+      assert Enum.map(clients, & &1.id) == ~w(claude codex vibe agy other)
+
+      for client <- clients do
+        assert client.snippet =~ url
+        assert client.snippet =~ "Bearer pk_abc_def"
+      end
+
+      by_id = Map.new(clients, &{&1.id, &1})
+      assert by_id["claude"].snippet =~ "claude mcp add --transport http threads"
+      assert by_id["codex"].where == "~/.codex/config.toml"
+      assert by_id["codex"].snippet =~ "[mcp_servers.threads]"
+      assert by_id["vibe"].snippet =~ ~s(transport = "streamable-http")
+      assert by_id["agy"].snippet =~ "agy mcp add --type http"
     end
   end
 
@@ -168,6 +179,16 @@ defmodule PhoenixKitAgentThreads.AgentSetupTest do
       assert has_element?(view, "#issued-command", "claude mcp add")
       assert has_element?(view, "#issued-command", token)
       assert whoami(token) == "vault"
+
+      # The other clients' snippets carry the same key.
+      render_click(view, "client", %{"id" => "codex"})
+      assert has_element?(view, "#issued-client-codex.tab-active")
+      assert has_element?(view, "#issued-command", "[mcp_servers.threads]")
+      assert has_element?(view, "#issued-command", token)
+      assert render(view) =~ "~/.codex/config.toml"
+
+      render_click(view, "client", %{"id" => "nonsense"})
+      assert has_element?(view, "#issued-client-codex.tab-active")
 
       render_click(view, "dismiss_issued")
       refute has_element?(view, "#issued-card")

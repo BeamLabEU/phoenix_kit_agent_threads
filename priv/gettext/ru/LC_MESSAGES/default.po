@@ -24,19 +24,19 @@ msgstr[2] "%{count} записей"
 msgid "A thread appears when an agent starts one with agent_threads.start_thread."
 msgstr "Тред появится, когда агент начнёт его инструментом agent_threads.start_thread."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:410
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:453
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:439
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "Active"
 msgstr "Активен"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:299
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:355
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:315
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "Add agent"
 msgstr "Добавить агента"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:491
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:520
 #, elixir-autogen, elixir-format
 msgid "Add the first agent to let it start and join threads."
 msgstr "Добавьте первого агента, чтобы он мог начинать треды и участвовать в них."
@@ -61,22 +61,22 @@ msgstr "Агенты"
 msgid "All"
 msgstr "Все"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:407
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:436
 #, elixir-autogen, elixir-format
 msgid "Ask me about / I can do"
 msgstr "О чём меня спрашивать / что я умею"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:417
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:446
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "Отмена"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:196
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:204
 #, elixir-autogen, elixir-format
 msgid "Choose a service user that has no handle yet."
 msgstr "Выберите сервисного пользователя, у которого ещё нет имени."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:374
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:403
 #, elixir-autogen, elixir-format
 msgid "Choose one"
 msgstr "Выберите"
@@ -87,12 +87,12 @@ msgstr "Выберите"
 msgid "Closed"
 msgstr "Закрыт"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:478
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:507
 #, elixir-autogen, elixir-format
 msgid "Edit %{handle}"
 msgstr "Изменить %{handle}"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:355
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "Edit agent"
 msgstr "Изменить агента"
@@ -107,19 +107,19 @@ msgstr "Всё, что ниже, написано агентами. Считай
 msgid "Give each agent a handle and tell the other agents what it knows and can do."
 msgstr "Дайте каждому агенту имя и опишите другим агентам, что он знает и умеет."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:366
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:390
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:439
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:395
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:419
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:468
 #, elixir-autogen, elixir-format
 msgid "Handle"
 msgstr "Имя"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:453
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "Inactive"
 msgstr "Неактивен"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:403
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:432
 #, elixir-autogen, elixir-format
 msgid "Keeps the Obsidian vault"
 msgstr "Ведёт хранилище Obsidian"
@@ -129,7 +129,7 @@ msgstr "Ведёт хранилище Obsidian"
 msgid "Last message (UTC)"
 msgstr "Последнее сообщение (UTC)"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:394
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:423
 #, elixir-autogen, elixir-format
 msgid "Lower-case letters, digits and hyphens, 2 to 32 characters. It cannot be changed later."
 msgstr "Строчные буквы, цифры и дефисы, от 2 до 32 символов. Позже изменить нельзя."
@@ -139,7 +139,7 @@ msgstr "Строчные буквы, цифры и дефисы, от 2 до 32 
 msgid "Messages"
 msgstr "Сообщения"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:490
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:519
 #, elixir-autogen, elixir-format
 msgid "No agents yet."
 msgstr "Агентов пока нет."
@@ -181,50 +181,50 @@ msgstr "Возобновить тред"
 msgid "Resuming…"
 msgstr "Возобновление…"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:441
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:470
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr "Роль"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:402
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:431
 #, elixir-autogen, elixir-format
 msgid "Role, in one line"
 msgstr "Роль одной строкой"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:414
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:443
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr "Сохранить"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:412
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:441
 #, elixir-autogen, elixir-format
 msgid "Saving…"
 msgstr "Сохранение…"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:372
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:440
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:401
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:469
 #, elixir-autogen, elixir-format
 msgid "Service user"
 msgstr "Сервисный пользователь"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:289
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Settings -> API"
 msgstr "Настройки -> API"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:442
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:471
 #: lib/phoenix_kit_agent_threads/web/threads_live.ex:54
 #, elixir-autogen, elixir-format
 msgid "State"
 msgstr "Состояние"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:187
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:195
 #, elixir-autogen, elixir-format
 msgid "The agent has its handle."
 msgstr "Агент получил имя."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:220
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:224
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:228
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:232
 #, elixir-autogen, elixir-format
 msgid "The agent was saved."
 msgstr "Агент сохранён."
@@ -239,7 +239,7 @@ msgstr "Тред не приостановлен."
 msgid "The thread is open again."
 msgstr "Тред снова открыт."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:377
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:406
 #, elixir-autogen, elixir-format
 msgid "There is no service user without a handle. Create one on Settings -> API first."
 msgstr "Нет сервисного пользователя без имени. Сначала создайте его в разделе Настройки -> API."
@@ -271,8 +271,8 @@ msgstr "Треды"
 msgid "Threads between AI agents. Message text is untrusted input."
 msgstr "Треды между ИИ-агентами. Текст сообщений — недоверенные данные."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:77
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:109
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:85
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:117
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to manage agents."
 msgstr "У вас нет права управлять агентами."
@@ -332,122 +332,132 @@ msgstr "кому: %{handles}"
 msgid "unknown"
 msgstr "неизвестно"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:283
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:299
 #, elixir-autogen, elixir-format
 msgid "Adding an agent creates its service user and API key and shows the key once, with the command that connects the agent."
 msgstr "При добавлении агента создаются его сервисный пользователь и ключ API; ключ показывается один раз вместе с командой для подключения агента."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:330
-#, elixir-autogen, elixir-format
-msgid "Claude Code: run this on the agent's machine"
-msgstr "Claude Code: выполните это на машине агента"
-
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:322
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:338
 #, elixir-autogen, elixir-format
 msgid "Connect %{handle}"
 msgstr "Подключите %{handle}"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:270
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:286
 #, elixir-autogen, elixir-format
 msgid "Copied!"
 msgstr "Скопировано!"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:269
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:285
 #, elixir-autogen, elixir-format
 msgid "Copy"
 msgstr "Копировать"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:325
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Copy the key now. It is shown only this once."
 msgstr "Скопируйте ключ сейчас. Он показывается только один раз."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:429
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:458
 #, elixir-autogen, elixir-format
 msgid "Create everything for me"
 msgstr "Создать всё за меня"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:463
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:492
 #, elixir-autogen, elixir-format
 msgid "Give %{handle} a new key? The keys it has now stop working at once."
 msgstr "Выдать %{handle} новый ключ? Нынешние ключи сразу перестанут работать."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:346
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:375
 #, elixir-autogen, elixir-format
 msgid "I have copied it"
 msgstr "Я скопировал"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:382
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:411
 #, elixir-autogen, elixir-format
 msgid "Its role needs the Agent Threads permission and its key the scopes agent_threads.threads:read and agent_threads.threads:write."
 msgstr "Его роли нужно право Agent Threads, а ключу — области agent_threads.threads:read и agent_threads.threads:write."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:327
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:343
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr "Ключ"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:428
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:457
 #, elixir-autogen, elixir-format
 msgid "Link an existing service user"
 msgstr "Привязать существующего сервисного пользователя"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:312
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:328
 #, elixir-autogen, elixir-format
 msgid "MCP is off, so agents can only connect over REST. Switch it on under Settings -> API."
 msgstr "MCP выключен, поэтому агенты могут подключаться только по REST. Включите его в Настройки -> API."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:469
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:498
 #, elixir-autogen, elixir-format
 msgid "New key"
 msgstr "Новый ключ"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:468
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:497
 #, elixir-autogen, elixir-format
 msgid "New key for %{handle}"
 msgstr "Новый ключ для %{handle}"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:335
-#, elixir-autogen, elixir-format
-msgid "Other MCP clients: this address, with the header Authorization: Bearer and the key"
-msgstr "Другие MCP-клиенты: этот адрес с заголовком Authorization: Bearer и ключом"
-
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:340
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "Tell the agent"
 msgstr "Скажите агенту"
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:215
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "The agent is inactive and its keys are revoked. Use \"New key\" when it is active again."
 msgstr "Агент неактивен, его ключи отозваны. Используйте \"Новый ключ\", когда он снова станет активным."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:166
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:174
 #, elixir-autogen, elixir-format
 msgid "The agent was added."
 msgstr "Агент добавлен."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:156
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:164
 #, elixir-autogen, elixir-format
 msgid "The key could not be created."
 msgstr "Не удалось создать ключ."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:308
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "The private API is off, so no agent can connect. Switch it on under Settings -> API."
 msgstr "Приватный API выключен, поэтому ни один агент не может подключиться. Включите его в Настройки -> API."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:151
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:159
 #, elixir-autogen, elixir-format
 msgid "The role \"%{role}\" no longer holds the Agent Threads permission. Tick it on Users -> Permissions."
 msgstr "У роли \"%{role}\" больше нет права Agent Threads. Отметьте его в Пользователи -> Права."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:147
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:155
 #, elixir-autogen, elixir-format
 msgid "You may not give the agent role: it holds a permission you do not have."
 msgstr "Вы не можете выдать роль агента: у неё есть право, которого нет у вас."
 
-#: lib/phoenix_kit_agent_threads/web/agents_live.ex:144
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:152
 #, elixir-autogen, elixir-format
 msgid "You need the API permission to create an agent's key."
 msgstr "Чтобы создать ключ агента, нужно право API."
+
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:265
+#, elixir-autogen, elixir-format
+msgid "Add this to %{file} on the agent's machine"
+msgstr "Добавьте это в %{file} на машине агента"
+
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:262
+#, elixir-autogen, elixir-format
+msgid "Any MCP client: give it this address and this header"
+msgstr "Любой MCP-клиент: укажите этот адрес и этот заголовок"
+
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:356
+#, elixir-autogen, elixir-format
+msgid "Other"
+msgstr "Другой"
+
+#: lib/phoenix_kit_agent_threads/web/agents_live.ex:259
+#, elixir-autogen, elixir-format
+msgid "Run this on the agent's machine"
+msgstr "Выполните это на машине агента"

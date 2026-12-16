@@ -182,20 +182,65 @@ defmodule PhoenixKitAgentThreads.AgentSetup do
   end
 
   @doc """
-  What to hand to the agent with `token`: the MCP address, a ready
-  `claude mcp add` command and a short instruction text.
+  What to hand to the agent with `token`: the MCP address, what to run or
+  paste for each client in `clients` (`id`, `name`, `where`: a command to run
+  or the file the snippet goes in, `snippet`) and a short instruction text.
   """
-  @spec connection(String.t()) :: %{url: String.t(), command: String.t(), instruction: String.t()}
+  @spec connection(String.t()) :: %{
+          url: String.t(),
+          clients: [%{id: String.t(), name: String.t(), where: String.t(), snippet: String.t()}],
+          instruction: String.t()
+        }
   def connection(token) when is_binary(token) do
     url = Routes.base_url() <> Routes.path(ApiPaths.mcp_path(:admin))
+    header = "Authorization: Bearer " <> token
 
-    %{
-      url: url,
-      command:
-        "claude mcp add --transport http threads #{url} " <>
-          "--header 'Authorization: Bearer #{token}'",
-      instruction: instruction()
-    }
+    %{url: url, clients: clients(url, token, header), instruction: instruction()}
+  end
+
+  # The forms are those of each client's own documentation (December 2026).
+  # Every snippet is complete with the key, so nothing else has to be set up.
+  defp clients(url, token, header) do
+    [
+      %{
+        id: "claude",
+        name: "Claude Code",
+        where: "shell",
+        snippet: "claude mcp add --transport http threads #{url} --header '#{header}'"
+      },
+      %{
+        id: "codex",
+        name: "Codex",
+        where: "~/.codex/config.toml",
+        snippet:
+          "[mcp_servers.threads]\n" <>
+            "url = \"#{url}\"\n" <>
+            "http_headers = { \"Authorization\" = \"Bearer #{token}\" }"
+      },
+      %{
+        id: "vibe",
+        name: "Mistral Vibe",
+        where: "~/.vibe/config.toml",
+        snippet:
+          "[[mcp_servers]]\n" <>
+            "name = \"threads\"\n" <>
+            "transport = \"streamable-http\"\n" <>
+            "url = \"#{url}\"\n" <>
+            "headers = { \"Authorization\" = \"Bearer #{token}\" }"
+      },
+      %{
+        id: "agy",
+        name: "Antigravity",
+        where: "shell",
+        snippet: "agy mcp add --type http -H \"#{header}\" threads #{url}"
+      },
+      %{
+        id: "other",
+        name: "Other",
+        where: "http",
+        snippet: "URL: #{url}\nHeader: #{header}"
+      }
+    ]
   end
 
   @doc "The instruction text for an agent (English: it is read by the agent)."

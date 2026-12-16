@@ -34,6 +34,7 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
        form: nil,
        mode: :create,
        issued: nil,
+       client: "claude",
        api_state: AgentSetup.api_state()
      )
      |> load()}
@@ -62,6 +63,13 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
   # user that exists.
   def handle_event("mode", %{"mode" => mode}, socket) when mode in ["create", "link"] do
     {:noreply, socket |> assign(mode: String.to_existing_atom(mode)) |> edit(%Agent{}, %{})}
+  end
+
+  # The tab of the connect card: which client's snippet is shown.
+  def handle_event("client", %{"id" => id}, %{assigns: %{issued: %{clients: clients}}} = socket) do
+    if Enum.any?(clients, &(&1.id == id)),
+      do: {:noreply, assign(socket, client: id)},
+      else: {:noreply, socket}
   end
 
   def handle_event("dismiss_issued", _params, socket) do
@@ -248,6 +256,14 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
     )
   end
 
+  defp client_hint(%{where: "shell"}), do: gettext("Run this on the agent's machine")
+
+  defp client_hint(%{where: "http"}),
+    do: gettext("Any MCP client: give it this address and this header")
+
+  defp client_hint(%{where: file}),
+    do: gettext("Add this to %{file} on the agent's machine", file: file)
+
   attr(:id, :string, required: true)
   attr(:label, :string, required: true)
   attr(:value, :string, required: true)
@@ -325,16 +341,29 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
             {gettext("Copy the key now. It is shown only this once.")}
           </p>
           <.copy_row id="issued-token" label={gettext("Key")} value={@issued.token} />
-          <.copy_row
-            id="issued-command"
-            label={gettext("Claude Code: run this on the agent's machine")}
-            value={@issued.command}
-          />
-          <.copy_row
-            id="issued-url"
-            label={gettext("Other MCP clients: this address, with the header Authorization: Bearer and the key")}
-            value={@issued.url}
-          />
+          <div class="flex flex-col gap-2">
+            <div role="tablist" class="tabs tabs-box tabs-sm w-fit" id="issued-clients">
+              <button
+                :for={client <- @issued.clients}
+                type="button"
+                role="tab"
+                id={"issued-client-" <> client.id}
+                phx-click="client"
+                phx-value-id={client.id}
+                aria-selected={to_string(client.id == @client)}
+                class={["tab", client.id == @client && "tab-active"]}
+              >
+                {if client.id == "other", do: gettext("Other"), else: client.name}
+              </button>
+            </div>
+            <.copy_row
+              :for={client <- @issued.clients}
+              :if={client.id == @client}
+              id="issued-command"
+              label={client_hint(client)}
+              value={client.snippet}
+            />
+          </div>
           <.copy_row
             id="issued-instruction"
             label={gettext("Tell the agent")}
