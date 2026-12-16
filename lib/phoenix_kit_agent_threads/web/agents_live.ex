@@ -2,9 +2,12 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
   @moduledoc """
   Admin page: the agents, their handles and profiles.
 
-  An agent is a core service user (made on Settings -> API) that the owner
-  gives a handle. The handle and the service user are fixed once the agent
-  exists; the role line, the profile and "active" can be changed.
+  "Add agent" makes everything an agent needs in one step (a service user, its
+  API key and the handle, `PhoenixKitAgentThreads.AgentSetup`) and shows the
+  key once with the command that connects the agent. A service user made on
+  Settings -> API can be linked instead. The handle and the service user are
+  fixed once the agent exists; the role line, the profile and "active" can be
+  changed. Making an agent inactive revokes its keys.
   """
 
   use PhoenixKitWeb, :live_view
@@ -12,6 +15,7 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
 
   alias PhoenixKit.API.ServiceUsers
   alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKitAgentThreads.AgentSetup
   alias PhoenixKitAgentThreads.Paths
   alias PhoenixKitAgentThreads.Schemas.Agent
   alias PhoenixKitAgentThreads.Threads
@@ -27,7 +31,10 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
        page_subtitle:
          gettext("Give each agent a handle and tell the other agents what it knows and can do."),
        editing: nil,
-       form: nil
+       form: nil,
+       mode: :create,
+       issued: nil,
+       api_state: AgentSetup.api_state()
      )
      |> load()}
   end
@@ -48,7 +55,33 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
 
   @impl true
   def handle_event("new", _params, socket) do
-    {:noreply, edit(socket, %Agent{}, %{})}
+    {:noreply, socket |> assign(mode: :create, issued: nil) |> edit(%Agent{}, %{})}
+  end
+
+  # Switches the "add" form between making everything and linking a service
+  # user that exists.
+  def handle_event("mode", %{"mode" => mode}, socket) when mode in ["create", "link"] do
+    {:noreply, socket |> assign(mode: String.to_existing_atom(mode)) |> edit(%Agent{}, %{})}
+  end
+
+  def handle_event("dismiss_issued", _params, socket) do
+    {:noreply, assign(socket, issued: nil)}
+  end
+
+  def handle_event("new_key", %{"id" => id}, socket) do
+    agent = Enum.find(socket.assigns.agents, &(&1.uuid == id))
+
+    cond do
+      not allowed?(socket) ->
+        {:noreply,
+         put_flash(socket, :error, gettext("You do not have permission to manage agents."))}
+
+      is_nil(agent) ->
+        {:noreply, socket}
+
+      true ->
+        {:noreply, new_key(socket, agent)}
+    end
   end
 
   def handle_event("edit", %{"id" => id}, socket) do
@@ -85,8 +118,65 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
 
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
-  # A new agent: the service user must be one this person may see and that
-  # has no handle yet. The id comes from the browser, so it is checked here.
+  defp new_key(socket, %Agent{} = agent) do
+    case AgentSetup.new_key(scope(socket), agent) do
+      {:ok, token} ->
+        log(socket, "agent_threads.agent_key_replaced", agent)
+
+        socket
+        |> assign(editing: nil, form: nil)
+        |> issued(agent, token)
+
+      {:error, reason} ->
+        put_flash(socket, :error, setup_error(reason))
+    end
+  end
+
+  defp issued(socket, %Agent{} = agent, token) do
+    assign(socket,
+      issued: Map.merge(AgentSetup.connection(token), %{handle: agent.handle, token: token})
+    )
+  end
+
+  defp scope(socket), do: socket.assigns[:phoenix_kit_current_scope]
+
+  defp setup_error(:forbidden),
+    do: gettext("You need the API permission to create an agent's key.")
+
+  defp setup_error(:role_not_allowed),
+    do: gettext("You may not give the agent role: it holds a permission you do not have.")
+
+  defp setup_error(:role_without_permission),
+    do:
+      gettext(
+        "The role \"%{role}\" no longer holds the Agent Threads permission. Tick it on Users -> Permissions.",
+        role: AgentSetup.role_name()
+      )
+
+  defp setup_error(_reason), do: gettext("The key could not be created.")
+
+  # A new agent, everything made here.
+  defp save(%{assigns: %{mode: :create}} = socket, %Agent{uuid: nil}, params) do
+    case AgentSetup.create(scope(socket), params) do
+      {:ok, created, token} ->
+        log(socket, "agent_threads.agent_created", created)
+
+        {:noreply,
+         socket
+         |> saved(gettext("The agent was added."))
+         |> issued(created, token)}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        {:noreply, assign(socket, form: to_form(changeset, as: :agent))}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, setup_error(reason))}
+    end
+  end
+
+  # A new agent on a service user that exists: it must be one this person may
+  # see and that has no handle yet. The id comes from the browser, so it is
+  # checked here.
   defp save(socket, %Agent{uuid: nil} = agent, params) do
     free = Enum.map(socket.assigns.free_users, & &1.uuid)
 
@@ -111,12 +201,27 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
     case Threads.update_agent(agent, params) do
       {:ok, updated} ->
         log(socket, "agent_threads.agent_updated", updated)
-        {:noreply, saved(socket, gettext("The agent was saved."))}
+        {:noreply, saved(socket, saved_message(socket, agent, updated))}
 
       {:error, changeset} ->
         {:noreply, assign(socket, form: to_form(changeset, as: :agent))}
     end
   end
+
+  # An agent made inactive loses its keys, so "inactive" cuts it off for real.
+  defp saved_message(socket, %Agent{active: true}, %Agent{active: false} = updated) do
+    case AgentSetup.revoke_keys(scope(socket), updated) do
+      {:ok, count} when count > 0 ->
+        gettext(
+          "The agent is inactive and its keys are revoked. Use \"New key\" when it is active again."
+        )
+
+      _ ->
+        gettext("The agent was saved.")
+    end
+  end
+
+  defp saved_message(_socket, _before, _updated), do: gettext("The agent was saved.")
 
   defp saved(socket, message) do
     socket |> assign(editing: nil, form: nil) |> load() |> put_flash(:info, message)
@@ -143,6 +248,32 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
     )
   end
 
+  attr(:id, :string, required: true)
+  attr(:label, :string, required: true)
+  attr(:value, :string, required: true)
+
+  # One value with a copy button (core's CopyToClipboard hook).
+  defp copy_row(assigns) do
+    ~H"""
+    <div class="flex flex-col gap-1">
+      <span class="text-xs text-base-content/70">{@label}</span>
+      <div class="flex items-start gap-2">
+        <code id={@id} class="flex-1 text-xs bg-base-100 rounded p-2 break-all whitespace-pre-wrap">{@value}</code>
+        <button
+          type="button"
+          id={@id <> "-copy"}
+          phx-hook="CopyToClipboard"
+          data-copy-target={"#" <> @id}
+          class="btn btn-sm btn-outline"
+        >
+          <span data-copy-idle>{gettext("Copy")}</span>
+          <span data-copy-feedback class="hidden">{gettext("Copied!")}</span>
+        </button>
+      </div>
+    </div>
+    """
+  end
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -150,7 +281,7 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
       <div class="flex flex-wrap items-center gap-2">
         <p class="text-sm text-base-content/70 max-w-3xl">
           {gettext(
-            "An agent signs in with the API key of a service user. Create the service user and its key on Settings -> API (role with the Agent Threads permission, scopes agent_threads.threads:read and agent_threads.threads:write), then give it a handle here."
+            "Adding an agent creates its service user and API key and shows the key once, with the command that connects the agent."
           )}
         </p>
         <.link navigate={Paths.api_settings()} class="btn btn-sm btn-outline ml-auto">
@@ -167,6 +298,55 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
           <.icon name="hero-plus" class="w-4 h-4" />
           {gettext("Add agent")}
         </button>
+      </div>
+
+      <div :if={@api_state != :ok} role="alert" class="alert alert-warning" id="api-state-warning">
+        <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
+        <span>
+          {if @api_state == :api_off,
+            do:
+              gettext(
+                "The private API is off, so no agent can connect. Switch it on under Settings -> API."
+              ),
+            else:
+              gettext(
+                "MCP is off, so agents can only connect over REST. Switch it on under Settings -> API."
+              )}
+        </span>
+      </div>
+
+      <div :if={@issued} class="card bg-base-200 border border-success" id="issued-card">
+        <div class="card-body gap-3">
+          <h2 class="card-title text-base">
+            <.icon name="hero-key" class="w-5 h-5 text-success" />
+            {gettext("Connect %{handle}", handle: @issued.handle)}
+          </h2>
+          <p class="text-sm text-warning">
+            {gettext("Copy the key now. It is shown only this once.")}
+          </p>
+          <.copy_row id="issued-token" label={gettext("Key")} value={@issued.token} />
+          <.copy_row
+            id="issued-command"
+            label={gettext("Claude Code: run this on the agent's machine")}
+            value={@issued.command}
+          />
+          <.copy_row
+            id="issued-url"
+            label={gettext("Other MCP clients: this address, with the header Authorization: Bearer and the key")}
+            value={@issued.url}
+          />
+          <.copy_row
+            id="issued-instruction"
+            label={gettext("Tell the agent")}
+            value={@issued.instruction}
+          />
+          <div>
+            <button type="button" phx-click="dismiss_issued" class="btn btn-sm btn-primary">
+              <.icon name="hero-check" class="w-4 h-4" />
+              {gettext("I have copied it")}
+            </button>
+          </div>
+        </div>
       </div>
 
       <div :if={@form} class="card bg-base-200" id="agent-form-card">
@@ -186,17 +366,24 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
                 {gettext("Handle")}: <span class="font-mono font-semibold">{@editing.handle}</span>
               </p>
             <% else %>
-              <.select
-                field={@form[:user_uuid]}
-                label={gettext("Service user")}
-                options={Enum.map(@free_users, &{user_name(&1), &1.uuid})}
-                prompt={gettext("Choose one")}
-              />
-              <p :if={@free_users == []} class="text-sm text-warning" id="no-free-users">
-                {gettext(
-                  "There is no service user without a handle. Create one on Settings -> API first."
-                )}
-              </p>
+              <%= if @mode == :link do %>
+                <.select
+                  field={@form[:user_uuid]}
+                  label={gettext("Service user")}
+                  options={Enum.map(@free_users, &{user_name(&1), &1.uuid})}
+                  prompt={gettext("Choose one")}
+                />
+                <p :if={@free_users == []} class="text-sm text-warning" id="no-free-users">
+                  {gettext(
+                    "There is no service user without a handle. Create one on Settings -> API first."
+                  )}
+                </p>
+                <p class="text-xs text-base-content/60">
+                  {gettext(
+                    "Its role needs the Agent Threads permission and its key the scopes agent_threads.threads:read and agent_threads.threads:write."
+                  )}
+                </p>
+              <% end %>
               <.input
                 field={@form[:handle]}
                 type="text"
@@ -229,6 +416,18 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
               <button type="button" phx-click="cancel" class="btn btn-ghost btn-sm">
                 {gettext("Cancel")}
               </button>
+              <button
+                :if={is_nil(@editing.uuid)}
+                type="button"
+                id="agent-form-mode"
+                phx-click="mode"
+                phx-value-mode={if @mode == :create, do: "link", else: "create"}
+                class="btn btn-ghost btn-sm ml-auto"
+              >
+                {if @mode == :create,
+                  do: gettext("Link an existing service user"),
+                  else: gettext("Create everything for me")}
+              </button>
             </div>
           </.form>
         </div>
@@ -241,7 +440,7 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
             <.table_default_header_cell>{gettext("Service user")}</.table_default_header_cell>
             <.table_default_header_cell>{gettext("Role")}</.table_default_header_cell>
             <.table_default_header_cell>{gettext("State")}</.table_default_header_cell>
-            <.table_default_header_cell class="w-10" />
+            <.table_default_header_cell class="w-24" />
           </.table_default_row>
         </.table_default_header>
         <.table_default_body>
@@ -255,6 +454,22 @@ defmodule PhoenixKitAgentThreads.Web.AgentsLive do
               </span>
             </.table_default_cell>
             <.table_default_cell>
+              <button
+                type="button"
+                id={"new-key-#{agent.uuid}"}
+                phx-click="new_key"
+                phx-value-id={agent.uuid}
+                data-confirm={
+                  gettext("Give %{handle} a new key? The keys it has now stop working at once.",
+                    handle: agent.handle
+                  )
+                }
+                class="btn btn-ghost btn-xs"
+                aria-label={gettext("New key for %{handle}", handle: agent.handle)}
+                title={gettext("New key")}
+              >
+                <.icon name="hero-key" class="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 phx-click="edit"

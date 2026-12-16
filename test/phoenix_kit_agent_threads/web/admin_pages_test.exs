@@ -110,6 +110,8 @@ defmodule PhoenixKitAgentThreads.Web.AdminPagesTest do
     test "a new agent needs a service user this person may give a handle", ctx do
       {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads/agents")
       render_click(view, "new")
+      refute has_element?(view, "#no-free-users")
+      render_click(view, "mode", %{"mode" => "link"})
       assert has_element?(view, "#no-free-users")
 
       html =

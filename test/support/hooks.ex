@@ -17,6 +17,9 @@ defmodule PhoenixKitAgentThreads.Test.Hooks do
 
   import Phoenix.Component, only: [assign: 3]
 
+  alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Users.Auth.Scope
+
   @doc """
   `on_mount` callback. Reads `"phoenix_kit_test_scope"` from session and
   assigns `:phoenix_kit_current_scope` / `:phoenix_kit_current_user`
@@ -24,7 +27,7 @@ defmodule PhoenixKitAgentThreads.Test.Hooks do
   with the same nil-scope state production sees for logged-out users).
   """
   def on_mount(:assign_scope, _params, session, socket) do
-    case Map.get(session, "phoenix_kit_test_scope") do
+    case scope_of(session) do
       nil ->
         {:cont, socket}
 
@@ -37,4 +40,12 @@ defmodule PhoenixKitAgentThreads.Test.Hooks do
         {:cont, socket}
     end
   end
+
+  # A real user is kept in the session by uuid (a whole scope of a database
+  # user does not fit a cookie) and its scope is built here, as core does.
+  defp scope_of(%{"phoenix_kit_test_user_uuid" => uuid}) do
+    uuid |> Auth.get_user() |> Scope.for_user(narrow: false)
+  end
+
+  defp scope_of(session), do: Map.get(session, "phoenix_kit_test_scope")
 end

@@ -131,6 +131,10 @@ defmodule PhoenixKitAgentThreads.LiveCase do
       conn = put_test_scope(conn, fake_scope())
       {:ok, view, _} = live(conn, "/admin/agent-threads")
   """
+  def put_test_scope(conn, %PhoenixKit.Users.Auth.Scope{user: %User{uuid: uuid}}) do
+    Plug.Test.init_test_session(conn, %{"phoenix_kit_test_user_uuid" => uuid})
+  end
+
   def put_test_scope(conn, scope) do
     Plug.Test.init_test_session(conn, %{"phoenix_kit_test_scope" => scope})
   end

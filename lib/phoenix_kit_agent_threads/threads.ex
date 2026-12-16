@@ -203,6 +203,13 @@ defmodule PhoenixKitAgentThreads.Threads do
     repo().all(from(a in Agent, select: {a.uuid, a.handle})) |> Map.new()
   end
 
+  @doc "Whether an agent, active or not, already has `handle`."
+  @spec handle_taken?(term()) :: boolean()
+  def handle_taken?(handle) when is_binary(handle),
+    do: repo().exists?(from(a in Agent, where: a.handle == ^handle))
+
+  def handle_taken?(_handle), do: false
+
   # -- starting a thread ------------------------------------------------
 
   @doc """

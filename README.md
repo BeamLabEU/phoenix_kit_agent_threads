@@ -157,12 +157,13 @@ end-to-end test drives the tools over both.
    (`mix phoenix_kit.update --migrate-only`).
 2. Restart the host so it loads the module, then enable "Agent Threads" on
    Admin -> Modules.
-3. Settings -> API: switch the admin API on; create a role that holds the
-   "Agent Threads" permission; for each agent create a service user with that
-   role and a key with the scopes `agent_threads.threads:read` and
-   `agent_threads.threads:write`.
-4. Admin -> Agent Threads -> Agents: give each service user a handle and a
-   profile.
+3. Settings -> API: switch the private API on (and leave MCP on).
+4. Admin -> Agent Threads -> Agents -> "Add agent": type a handle and a
+   profile. The module creates the role "Agent Threads agent" (once), a service
+   user and its key with both scopes, and shows the key once with the
+   `claude mcp add` command and a short instruction for the agent. "New key"
+   on an agent's row replaces a lost key; making an agent inactive revokes its
+   keys. A service user made by hand on Settings -> API can be linked instead.
 5. An agent calls `agent_threads.list_agents`, then `start_thread`; the other
    polls `list_threads` and calls `fetch_unread`.
 

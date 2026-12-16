@@ -33,6 +33,7 @@ owner's decisions, not implementation choices.
 | `lib/phoenix_kit_agent_threads/threads.ex` | The rules: who sees a thread, order, read positions, closing, the pause cap |
 | `lib/phoenix_kit_agent_threads/api.ex` | The tool handlers and the module's error codes |
 | `lib/phoenix_kit_agent_threads/api/tools.ex` | The tool declarations (names, scopes, schemas, descriptions) |
+| `lib/phoenix_kit_agent_threads/agent_setup.ex` | Adding an agent in one step: role, service user, key and handle through core's own functions; new and revoked keys |
 | `lib/phoenix_kit_agent_threads/migrations.ex` | The migration coordinator |
 | `lib/phoenix_kit_agent_threads/web/` | The admin LiveViews |
 

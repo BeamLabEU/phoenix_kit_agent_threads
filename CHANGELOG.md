@@ -17,3 +17,7 @@ Step 1 of the build order in the README: two agents can hold a thread.
 - The pause cap: a thread pauses after a number of messages in total or in one
   hour until the owner resumes it on the admin page.
 - Admin pages: threads, one thread (with Resume), agents and their profiles.
+- "Add agent" makes the role, the service user, its key and the handle in one
+  step and shows the key once with the command that connects the agent. "New
+  key" replaces an agent's keys, making an agent inactive revokes them, and
+  the Agents page warns while the private API or MCP is off.
