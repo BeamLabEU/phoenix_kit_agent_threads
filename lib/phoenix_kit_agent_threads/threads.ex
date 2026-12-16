@@ -185,7 +185,11 @@ defmodule PhoenixKitAgentThreads.Threads do
     }
   end
 
-  @doc "Every thread, for the admin page. Same `status` values as `list_threads/4`."
+  @doc """
+  Every thread, for the admin page, each with its participants and `waiting`:
+  the uuids of the agents that have not read something addressed to them.
+  Same `status` values as `list_threads/4`.
+  """
   @spec admin_threads(String.t(), pos_integer()) :: [map()]
   def admin_threads(status, limit \\ 200) do
     threads =
@@ -193,8 +197,36 @@ defmodule PhoenixKitAgentThreads.Threads do
       |> filter_status(status)
       |> repo().all()
 
-    members = participants_by_thread(Enum.map(threads, & &1.uuid))
-    Enum.map(threads, &%{thread: &1, participants: Map.get(members, &1.uuid, [])})
+    ids = Enum.map(threads, & &1.uuid)
+    members = participants_by_thread(ids)
+    waiting = waiting_by_thread(ids)
+
+    Enum.map(threads, fn thread ->
+      %{
+        thread: thread,
+        participants: Map.get(members, thread.uuid, []),
+        waiting: Map.get(waiting, thread.uuid, MapSet.new())
+      }
+    end)
+  end
+
+  # Per thread, the agents that have not read something addressed to them (a
+  # message, or the brief they were added with): what the thread waits for.
+  defp waiting_by_thread([]), do: %{}
+
+  defp waiting_by_thread(thread_ids) do
+    from(m in Message,
+      join: p in Participant,
+      on:
+        p.thread_uuid == m.thread_uuid and is_nil(p.removed_at) and m.seq > p.read_seq and
+          fragment("? = ANY(?)", p.agent_uuid, m.addressed_to),
+      where: m.thread_uuid in ^thread_ids,
+      distinct: true,
+      select: {m.thread_uuid, p.agent_uuid}
+    )
+    |> repo().all()
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Map.new(fn {thread_uuid, agents} -> {thread_uuid, MapSet.new(agents)} end)
   end
 
   @doc "Handles by agent uuid, inactive agents included, to name authors."

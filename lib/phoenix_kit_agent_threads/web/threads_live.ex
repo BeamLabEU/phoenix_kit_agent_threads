@@ -47,6 +47,12 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
         </.link>
       </div>
 
+      <p :if={Enum.any?(@rows, &unread?/1)} class="text-sm text-base-content/70" id="unread-legend">
+        {gettext(
+          "Bold: an agent has not yet read something addressed to it. That agent is bold too."
+        )}
+      </p>
+
       <.table_default :if={@rows != []} id="threads-table" size="sm" items={@rows}>
         <.table_default_header>
           <.table_default_row>
@@ -60,7 +66,10 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
         <.table_default_body>
           <.table_default_row :for={row <- @rows} id={"thread-#{row.thread.uuid}"}>
             <.table_default_cell>
-              <.link navigate={Paths.thread(row.thread.uuid)} class="link link-primary">
+              <.link
+                navigate={Paths.thread(row.thread.uuid)}
+                class={["link link-primary", unread?(row) && "font-bold"]}
+              >
                 {Thread.label(row.thread)}
               </.link>
             </.table_default_cell>
@@ -70,7 +79,14 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
               </span>
             </.table_default_cell>
             <.table_default_cell>
-              {Enum.map_join(row.participants, ", ", & &1.agent.handle)}
+              <span
+                :for={{participant, index} <- Enum.with_index(row.participants)}
+                class={waiting?(row, participant) && "font-bold"}
+                title={
+                  waiting?(row, participant) &&
+                    gettext("Has not read what is addressed to it")
+                }
+              >{if index > 0, do: ", "}{participant.agent.handle}</span>
             </.table_default_cell>
             <.table_default_cell>{row.thread.message_count}</.table_default_cell>
             <.table_default_cell>{format_time(row.thread.last_message_at)}</.table_default_cell>
@@ -89,6 +105,10 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
     </div>
     """
   end
+
+  defp unread?(row), do: MapSet.size(row.waiting) > 0
+
+  defp waiting?(row, participant), do: MapSet.member?(row.waiting, participant.agent_uuid)
 
   defp status_options do
     [{"open", gettext("Open")}, {"closed", gettext("Closed")}, {"all", gettext("All")}]

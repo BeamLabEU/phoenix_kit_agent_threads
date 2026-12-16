@@ -37,6 +37,36 @@ defmodule PhoenixKitAgentThreads.Web.AdminPagesTest do
     end
   end
 
+  describe "what a thread waits for" do
+    test "a thread is bold until the addressed agent has read it", ctx do
+      thread = thread(ctx.coder, ["vault"])
+      row = "#thread-#{thread.uuid}"
+
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+      assert has_element?(view, "#unread-legend")
+      assert has_element?(view, row <> " a.font-bold")
+      assert has_element?(view, row <> " span.font-bold", "vault")
+      refute has_element?(view, row <> " span.font-bold", "coder")
+
+      {:ok, _} = Threads.fetch_unread(ctx.vault, nil, 50, false)
+
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+      refute has_element?(view, row <> " .font-bold")
+      refute has_element?(view, "#unread-legend")
+
+      # A message addressed to nobody does not make the thread wait.
+      {:ok, _} = Threads.post_message(ctx.vault, thread.uuid, %{body: "fyi"}, false)
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+      refute has_element?(view, row <> " .font-bold")
+
+      {:ok, _} =
+        Threads.post_message(ctx.vault, thread.uuid, %{body: "?", addressed_to: ["coder"]}, false)
+
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+      assert has_element?(view, row <> " span.font-bold", "coder")
+    end
+  end
+
   describe "one thread" do
     test "shows messages, events and read positions, escaped", ctx do
       thread = thread(ctx.coder, ["vault"])

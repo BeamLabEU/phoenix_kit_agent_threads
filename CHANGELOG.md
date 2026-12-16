@@ -21,3 +21,7 @@ Step 1 of the build order in the README: two agents can hold a thread.
   step and shows the key once with the command that connects the agent. "New
   key" replaces an agent's keys, making an agent inactive revokes them, and
   the Agents page warns while the private API or MCP is off.
+- The list of threads shows a thread in bold while an agent has not read
+  something addressed to it, and that agent in bold too.
+- The connect card has a tab per client: Claude Code, Codex, Mistral Vibe,
+  Antigravity and any other MCP client.
