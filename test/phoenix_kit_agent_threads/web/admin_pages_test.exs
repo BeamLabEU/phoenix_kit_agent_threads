@@ -99,15 +99,15 @@ defmodule PhoenixKitAgentThreads.Web.AdminPagesTest do
       assert order.() == [:deploy, :notes]
 
       view |> element("#threads-table th button[phx-value-by=messages]") |> render_click()
-      assert_patch(view, "/admin/agent-threads?sort=messages&dir=desc")
+      assert_patch(view, "/admin/agent-threads?sort=messages")
       assert order.() == [:deploy, :notes]
 
       view |> element("#threads-table th button[phx-value-by=messages]") |> render_click()
-      assert_patch(view, "/admin/agent-threads?sort=messages&dir=asc")
+      assert_patch(view, "/admin/agent-threads?dir=asc&sort=messages")
       assert order.() == [:notes, :deploy]
 
       view |> element("#threads-table th button[phx-value-by=started]") |> render_click()
-      assert_patch(view, "/admin/agent-threads?sort=started&dir=desc")
+      assert_patch(view, "/admin/agent-threads?sort=started")
       assert order.() == [:deploy, :notes]
 
       # An unknown column falls back to the default order.
@@ -115,6 +115,57 @@ defmodule PhoenixKitAgentThreads.Web.AdminPagesTest do
       assert has_element?(view, ctx.notes)
     end
   end
+
+  describe "the pages of the list" do
+    setup ctx do
+      ids = for n <- 1..12, do: thread(ctx.coder, ["vault"], "Thread number #{n}").uuid
+      %{oldest: "#thread-#{hd(ids)}", newest: "#thread-#{List.last(ids)}"}
+    end
+
+    test "shows one page, counts every thread and moves between pages", ctx do
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?per_page=10")
+
+      assert has_element?(view, "#threads-pagination")
+      assert has_element?(view, ctx.newest)
+      refute has_element?(view, ctx.oldest)
+      assert view |> element("#threads-pagination") |> render() =~ "12"
+
+      view |> element(~s|#threads-pagination a[href*="page=2"]|, "2") |> render_click()
+      assert has_element?(view, ctx.oldest)
+      refute has_element?(view, ctx.newest)
+      assert view |> element("#threads-table tbody") |> render() |> rows() == 2
+    end
+
+    test "a filter or a new sort goes back to the first page", ctx do
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?per_page=10&page=2")
+      assert has_element?(view, ctx.oldest)
+
+      view |> element("#threads-table th button[phx-value-by=started]") |> render_click()
+      assert_patch(view, "/admin/agent-threads?per_page=10&sort=started")
+      assert has_element?(view, ctx.newest)
+    end
+
+    test "a page past the end shows the last one, and the size is one of the offered", ctx do
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?per_page=10&page=99")
+      assert has_element?(view, ctx.oldest)
+
+      # A size that is not offered falls back to the default (25).
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?per_page=100000")
+      assert has_element?(view, ctx.oldest)
+      assert has_element?(view, ctx.newest)
+    end
+
+    test "the size picked in the footer is applied", ctx do
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+      assert has_element?(view, ctx.oldest)
+
+      render_hook(view, "change_per_page", %{"per_page" => "10"})
+      refute has_element?(view, ctx.oldest)
+      assert has_element?(view, ctx.newest)
+    end
+  end
+
+  defp rows(html), do: length(String.split(html, "<tr")) - 1
 
   describe "what a thread waits for" do
     test "a thread is bold until the addressed agent has read it", ctx do

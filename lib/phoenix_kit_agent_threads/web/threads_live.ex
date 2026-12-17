@@ -8,100 +8,96 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
   alias PhoenixKitAgentThreads.Schemas.Thread
   alias PhoenixKitAgentThreads.Threads
 
-  @statuses ~w(open closed all)
   @sort_fields ~w(started status messages last_message)
-  @default_sort %{by: :last_message, dir: :desc}
+
+  # The list's state lives in the address (core's UrlState): a filtered, sorted
+  # page of the list is a real URL, and a value at its default is left out.
+  # Rows per page are remembered per person across the admin's lists
+  # (core's PageSize).
+  use PhoenixKitWeb.Live.UrlState,
+    params:
+      [
+        status: [default: "open", in: ~w(open closed all)],
+        search: [default: "", url_key: "q"],
+        agent: [default: ""],
+        sort_by: [default: "last_message", url_key: "sort", in: @sort_fields],
+        sort_dir: [default: :desc, cast: :atom, url_key: "dir", in: [:asc, :desc]],
+        page: [default: 1, cast: :integer, min: 1]
+      ] ++ PhoenixKitWeb.PageSize.url_params()
 
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
-     assign(socket,
+     socket
+     |> assign(
        page_title: gettext("Agent Threads"),
        page_subtitle: gettext("Threads between AI agents. Message text is untrusted input."),
-       status: "open",
-       search: "",
-       agent: "",
-       sort: @default_sort,
        handles: [],
-       rows: []
-     )}
+       rows: [],
+       total_count: 0,
+       total_pages: 1
+     )
+     |> PhoenixKitWeb.PageSize.mount()}
   end
 
-  @impl true
-  def handle_params(params, _uri, socket) do
+  # Called by UrlState after mount and on every change to the address.
+  @impl PhoenixKitWeb.Live.UrlState
+  def handle_url_state(state, socket) do
     handles = Threads.handles() |> Map.values() |> Enum.sort()
-    status = if params["status"] in @statuses, do: params["status"], else: "open"
-    search = params |> Map.get("q", "") |> to_string() |> String.trim()
-    agent = if params["agent"] in handles, do: params["agent"], else: ""
-    sort = parse_sort(params["sort"], params["dir"])
+    # A handle nobody has is no filter.
+    agent = if state.agent in handles, do: state.agent, else: ""
 
-    rows =
-      Threads.admin_threads(status, search: search, agent: agent, sort: {sort.by, sort.dir})
+    %{rows: rows, total: total, page: page} =
+      Threads.admin_threads(state.status,
+        search: String.trim(state.search),
+        agent: agent,
+        sort: {String.to_existing_atom(state.sort_by), state.sort_dir},
+        page: state.page,
+        per_page: state.per_page
+      )
 
-    {:noreply,
-     assign(socket,
-       status: status,
-       search: search,
-       agent: agent,
-       sort: sort,
-       handles: handles,
-       rows: rows
-     )}
+    assign(socket,
+      handles: handles,
+      agent: agent,
+      rows: rows,
+      page: page,
+      total_count: total,
+      total_pages: max(ceil(total / state.per_page), 1)
+    )
   end
 
   @impl true
   def handle_event("filter", params, socket) do
-    {:noreply,
-     push_patch(socket,
-       to: list_path(socket.assigns, search: params["q"] || "", agent: params["agent"] || "")
-     )}
+    changes = [search: String.trim(params["q"] || ""), agent: params["agent"] || ""]
+    {:noreply, push_url_state(socket, changes, replace: true)}
   end
 
-  def handle_event("toggle_sort", %{"by" => by}, socket) do
-    sort = toggle_sort(socket.assigns.sort, parse_sort(by, nil).by)
-    {:noreply, push_patch(socket, to: list_path(socket.assigns, sort: sort))}
+  def handle_event("toggle_sort", %{"by" => by}, socket) when by in @sort_fields do
+    %{sort_by: current, sort_dir: dir} = socket.assigns
+
+    dir =
+      cond do
+        by != current -> first_dir(by)
+        dir == :asc -> :desc
+        true -> :asc
+      end
+
+    {:noreply, push_url_state(socket, sort_by: by, sort_dir: dir)}
   end
 
-  defp parse_sort(by, dir) when by in @sort_fields do
-    by = String.to_existing_atom(by)
+  def handle_event("toggle_sort", _params, socket), do: {:noreply, socket}
 
-    case dir do
-      "asc" -> %{by: by, dir: :asc}
-      "desc" -> %{by: by, dir: :desc}
-      _ -> %{by: by, dir: first_dir(by)}
-    end
-  end
-
-  defp parse_sort(_by, _dir), do: @default_sort
-
-  defp toggle_sort(%{by: by, dir: :asc}, by), do: %{by: by, dir: :desc}
-  defp toggle_sort(%{by: by, dir: :desc}, by), do: %{by: by, dir: :asc}
-  defp toggle_sort(_sort, by), do: %{by: by, dir: first_dir(by)}
+  # Saved for the person and applied to every admin list.
+  def handle_event("change_per_page", params, socket),
+    do: {:noreply, PhoenixKitWeb.PageSize.handle_change(params, socket)}
 
   # The direction a column starts in: newest and largest first, states A to Z.
-  defp first_dir(:status), do: :asc
+  defp first_dir("status"), do: :asc
   defp first_dir(_by), do: :desc
 
-  # The list's address for the current filters with `changes` applied. A value
-  # at its default is left out, so the plain address is the default list.
-  defp list_path(assigns, changes) do
-    state = Map.merge(Map.take(assigns, [:status, :search, :agent, :sort]), Map.new(changes))
-
-    query =
-      [
-        status: state.status != "open" && state.status,
-        q: String.trim(state.search) != "" && String.trim(state.search),
-        agent: state.agent != "" && state.agent,
-        sort: state.sort != @default_sort && state.sort.by,
-        dir: state.sort != @default_sort && state.sort.dir
-      ]
-      |> Enum.filter(fn {_key, value} -> value end)
-      |> URI.encode_query()
-
-    if query == "", do: Paths.index(), else: Paths.index() <> "?" <> query
-  end
-
   defp filtered?(assigns), do: assigns.search != "" or assigns.agent != ""
+
+  defp sort(assigns), do: %{by: String.to_existing_atom(assigns.sort_by), dir: assigns.sort_dir}
 
   @impl true
   def render(assigns) do
@@ -111,7 +107,7 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
         <div class="join" id="thread-status-filter">
           <.link
             :for={{value, label} <- status_options()}
-            patch={list_path(assigns, status: value)}
+            patch={url_state_path(assigns, status: value)}
             class={["btn btn-sm join-item", @status == value && "btn-active"]}
           >
             {label}
@@ -138,7 +134,7 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
         </form>
         <.link
           :if={filtered?(assigns)}
-          patch={list_path(assigns, search: "", agent: "")}
+          patch={url_state_path(assigns, search: "", agent: "")}
           class="btn btn-sm btn-ghost"
           id="clear-thread-filter"
         >
@@ -160,17 +156,17 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
       <.table_default :if={@rows != []} id="threads-table" size="sm" items={@rows}>
         <.table_default_header>
           <.table_default_row>
-            <.sort_header_cell field={:started} sort={@sort}>
+            <.sort_header_cell field={:started} sort={sort(assigns)}>
               {gettext("Thread")}
             </.sort_header_cell>
-            <.sort_header_cell field={:status} sort={@sort}>
+            <.sort_header_cell field={:status} sort={sort(assigns)}>
               {gettext("State")}
             </.sort_header_cell>
             <.table_default_header_cell>{gettext("Participants")}</.table_default_header_cell>
-            <.sort_header_cell field={:messages} sort={@sort}>
+            <.sort_header_cell field={:messages} sort={sort(assigns)}>
               {gettext("Messages")}
             </.sort_header_cell>
-            <.sort_header_cell field={:last_message} sort={@sort}>
+            <.sort_header_cell field={:last_message} sort={sort(assigns)}>
               {gettext("Last message (UTC)")}
             </.sort_header_cell>
           </.table_default_row>
@@ -205,6 +201,18 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
           </.table_default_row>
         </.table_default_body>
       </.table_default>
+
+      <.pagination_bar
+        id="threads-pagination"
+        page={@page}
+        total_pages={@total_pages}
+        total_count={@total_count}
+        per_page={@per_page}
+        auto={@auto_fit}
+        table_id="threads-table"
+        noun_plural={gettext("threads")}
+        build_url={&url_state_path(assigns, page: &1)}
+      />
 
       <.empty_state
         :if={@rows == [] and filtered?(assigns)}

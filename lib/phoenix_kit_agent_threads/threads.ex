@@ -186,8 +186,10 @@ defmodule PhoenixKitAgentThreads.Threads do
   end
 
   @doc """
-  Every thread, for the admin page, each with its participants and `waiting`:
-  the uuids of the agents that have not read something addressed to them.
+  One page of the threads, for the admin page: `rows`, each a thread with its
+  participants and `waiting` (the uuids of the agents that have not read
+  something addressed to them), `total`, how many threads match, and the
+  `page` shown, which is the last one when a later page was asked for.
   Same `status` values as `list_threads/4`.
 
   Options:
@@ -197,31 +199,49 @@ defmodule PhoenixKitAgentThreads.Threads do
     * `:sort` - `{by, dir}`, `by` one of `:started`, `:status`, `:messages`,
       `:last_message`, `dir` `:asc` or `:desc` (default: the last message,
       newest first)
-    * `:limit` - how many threads at most (default 200)
+    * `:page` - which page, from 1 (default 1)
+    * `:per_page` - how many threads on a page (default 25)
   """
-  @spec admin_threads(String.t(), keyword()) :: [map()]
+  @spec admin_threads(String.t(), keyword()) :: %{
+          rows: [map()],
+          total: non_neg_integer(),
+          page: pos_integer()
+        }
   def admin_threads(status, opts \\ []) do
     {by, dir} = Keyword.get(opts, :sort, {:last_message, :desc})
+    per_page = opts |> Keyword.get(:per_page, 25) |> max(1)
 
-    threads =
-      from(t in Thread, as: :thread, limit: ^Keyword.get(opts, :limit, 200))
-      |> order_by([t], [{^dir, field(t, ^sort_column(by))}, {^dir, t.uuid}])
+    query =
+      from(t in Thread, as: :thread)
       |> filter_status(status)
       |> filter_title(Keyword.get(opts, :search))
       |> filter_agent(Keyword.get(opts, :agent))
+
+    total = repo().aggregate(query, :count, :uuid)
+    last_page = max(ceil(total / per_page), 1)
+    page = opts |> Keyword.get(:page, 1) |> max(1) |> min(last_page)
+
+    threads =
+      query
+      |> order_by([t], [{^dir, field(t, ^sort_column(by))}, {^dir, t.uuid}])
+      |> limit(^per_page)
+      |> offset(^((page - 1) * per_page))
       |> repo().all()
 
     ids = Enum.map(threads, & &1.uuid)
     members = participants_by_thread(ids)
     waiting = waiting_by_thread(ids)
 
-    Enum.map(threads, fn thread ->
-      %{
-        thread: thread,
-        participants: Map.get(members, thread.uuid, []),
-        waiting: Map.get(waiting, thread.uuid, MapSet.new())
-      }
-    end)
+    rows =
+      Enum.map(threads, fn thread ->
+        %{
+          thread: thread,
+          participants: Map.get(members, thread.uuid, []),
+          waiting: Map.get(waiting, thread.uuid, MapSet.new())
+        }
+      end)
+
+    %{rows: rows, total: total, page: page}
   end
 
   defp sort_column(:started), do: :inserted_at
