@@ -85,6 +85,53 @@ defmodule PhoenixKitAgentThreads.Web.AdminPagesTest do
       refute has_element?(view, "#resume-thread")
     end
 
+    test "renders a message as markdown, without raw HTML, images or unsafe links", ctx do
+      thread = thread(ctx.coder, ["vault"])
+
+      body = """
+      ## Plan
+
+      one **bold** line
+      next line
+
+      <img src="https://evil.example/raw.png" onerror="alert(1)">
+
+      ![chart](https://evil.example/beacon.png) [run](javascript:alert(1))
+
+      | a | b |
+      |---|---|
+      | 1 | 2 |
+
+      ```
+      <b>code</b>
+      ```
+      """
+
+      {:ok, _} = Threads.post_message(ctx.vault, thread.uuid, %{body: body}, false)
+
+      {:ok, view, html} = live(ctx.conn, "/admin/agent-threads/threads/#{thread.uuid}")
+
+      message = "#message-2"
+      assert has_element?(view, message <> " h2", "Plan")
+      assert has_element?(view, message <> " strong", "bold")
+      assert has_element?(view, message <> " p br")
+      assert has_element?(view, message <> " table td", "2")
+      assert has_element?(view, message <> " pre code", "<b>code</b>")
+
+      refute has_element?(view, message <> " img")
+      refute has_element?(view, message <> " b")
+
+      assert has_element?(
+               view,
+               message <> ~s| a[href="https://evil.example/beacon.png"]|,
+               "chart"
+             )
+
+      assert has_element?(view, message <> ~s| a[rel="noopener noreferrer"]|, "run")
+      refute html =~ "javascript:"
+      assert html =~ "&lt;img src="
+    end
+
     test "an unknown thread goes back to the list", %{conn: conn} do
       assert {:error, {:live_redirect, %{to: "/admin/agent-threads"}}} =
                live(conn, "/admin/agent-threads/threads/#{Ecto.UUID.generate()}")

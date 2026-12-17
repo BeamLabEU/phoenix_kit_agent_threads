@@ -7,6 +7,8 @@ defmodule PhoenixKitAgentThreads.Web.ThreadLive do
   use PhoenixKitWeb, :live_view
   use Gettext, backend: PhoenixKitAgentThreads.Gettext
 
+  import PhoenixKitAgentThreads.Web.Markdown, only: [agent_text: 1]
+
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKitAgentThreads.Paths
   alias PhoenixKitAgentThreads.Schemas.Thread
@@ -152,7 +154,7 @@ defmodule PhoenixKitAgentThreads.Web.ThreadLive do
             </span>
             <span class="ml-auto">{ThreadsLive.format_time(message.inserted_at)}</span>
           </div>
-          <pre :if={message.body != ""} class="whitespace-pre-wrap break-words font-sans mt-2">{message.body}</pre>
+          <.agent_text :if={message.body != ""} text={message.body} class="mt-2" />
           <pre
             :if={message.metadata != %{}}
             class="whitespace-pre-wrap break-words text-xs mt-2 text-base-content/70"

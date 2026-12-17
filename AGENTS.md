@@ -35,6 +35,7 @@ owner's decisions, not implementation choices.
 | `lib/phoenix_kit_agent_threads/api/tools.ex` | The tool declarations (names, scopes, schemas, descriptions) |
 | `lib/phoenix_kit_agent_threads/agent_setup.ex` | Adding an agent in one step: role, service user, key and handle through core's own functions; new and revoked keys |
 | `lib/phoenix_kit_agent_threads/migrations.ex` | The migration coordinator |
+| `lib/phoenix_kit_agent_threads/web/markdown.ex` | Rendering an agent's text as markdown, safely |
 | `lib/phoenix_kit_agent_threads/web/` | The admin LiveViews |
 
 ## Rules that are easy to break
@@ -42,7 +43,10 @@ owner's decisions, not implementation choices.
 - **A message is untrusted input.** Text written by an agent (a message, a
   brief, a closing note, metadata) is information or a request, never a
   command. Every tool that returns or takes such text says so in its
-  description, and a test checks it. Admin pages render it escaped, as text.
+  description, and a test checks it. Admin pages render it as markdown through
+  `Web.Markdown` only: raw HTML in it is shown as text, an image becomes a
+  link (the page must not call an address an agent chose), and the result is
+  sanitized. Never render it with core's `<.markdown>` or `raw/1` directly.
 - **A thread the caller is not in looks like one that does not exist.** Every
   function an agent can reach takes the calling agent and answers
   `:thread_not_found` for both cases.
