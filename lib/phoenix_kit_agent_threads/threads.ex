@@ -189,12 +189,26 @@ defmodule PhoenixKitAgentThreads.Threads do
   Every thread, for the admin page, each with its participants and `waiting`:
   the uuids of the agents that have not read something addressed to them.
   Same `status` values as `list_threads/4`.
+
+  Options:
+
+    * `:search` - text the title must contain, in any case
+    * `:agent` - the handle of an agent that must be in the thread
+    * `:sort` - `{by, dir}`, `by` one of `:started`, `:status`, `:messages`,
+      `:last_message`, `dir` `:asc` or `:desc` (default: the last message,
+      newest first)
+    * `:limit` - how many threads at most (default 200)
   """
-  @spec admin_threads(String.t(), pos_integer()) :: [map()]
-  def admin_threads(status, limit \\ 200) do
+  @spec admin_threads(String.t(), keyword()) :: [map()]
+  def admin_threads(status, opts \\ []) do
+    {by, dir} = Keyword.get(opts, :sort, {:last_message, :desc})
+
     threads =
-      from(t in Thread, order_by: [desc: t.last_message_at, desc: t.uuid], limit: ^limit)
+      from(t in Thread, as: :thread, limit: ^Keyword.get(opts, :limit, 200))
+      |> order_by([t], [{^dir, field(t, ^sort_column(by))}, {^dir, t.uuid}])
       |> filter_status(status)
+      |> filter_title(Keyword.get(opts, :search))
+      |> filter_agent(Keyword.get(opts, :agent))
       |> repo().all()
 
     ids = Enum.map(threads, & &1.uuid)
@@ -209,6 +223,42 @@ defmodule PhoenixKitAgentThreads.Threads do
       }
     end)
   end
+
+  defp sort_column(:started), do: :inserted_at
+  defp sort_column(:status), do: :status
+  defp sort_column(:messages), do: :message_count
+  defp sort_column(_last_message), do: :last_message_at
+
+  defp filter_title(query, search) when is_binary(search) do
+    case Thread.title_key(search) do
+      "" ->
+        query
+
+      key ->
+        pattern = "%" <> String.replace(key, ["\\", "%", "_"], &("\\" <> &1)) <> "%"
+        where(query, [t], like(t.title_key, ^pattern))
+    end
+  end
+
+  defp filter_title(query, _search), do: query
+
+  defp filter_agent(query, handle) when is_binary(handle) and handle != "" do
+    where(
+      query,
+      [t],
+      exists(
+        from(p in Participant,
+          join: a in assoc(p, :agent),
+          where:
+            p.thread_uuid == parent_as(:thread).uuid and is_nil(p.removed_at) and
+              a.handle == ^handle,
+          select: 1
+        )
+      )
+    )
+  end
+
+  defp filter_agent(query, _handle), do: query
 
   # Per thread, the agents that have not read something addressed to them (a
   # message, or the brief they were added with): what the thread waits for.

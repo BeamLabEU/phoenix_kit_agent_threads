@@ -37,6 +37,85 @@ defmodule PhoenixKitAgentThreads.Web.AdminPagesTest do
     end
   end
 
+  describe "filtering and sorting the list" do
+    setup ctx do
+      reviewer = agent("reviewer")
+      notes = thread(ctx.coder, ["vault"], "Check the notes")
+      deploy = thread(ctx.coder, ["reviewer"], "Deploy 100% of it")
+      {:ok, _} = Threads.post_message(reviewer, deploy.uuid, %{body: "on it"}, false)
+
+      %{notes: "#thread-#{notes.uuid}", deploy: "#thread-#{deploy.uuid}"}
+    end
+
+    test "searches titles in any case and takes % as text", ctx do
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+      assert has_element?(view, ctx.notes)
+      assert has_element?(view, ctx.deploy)
+
+      view |> form("#thread-filter", %{q: "NOTES"}) |> render_change()
+      assert_patch(view, "/admin/agent-threads?q=NOTES")
+      assert has_element?(view, ctx.notes)
+      refute has_element?(view, ctx.deploy)
+
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?q=100%25")
+      assert has_element?(view, ctx.deploy)
+      refute has_element?(view, ctx.notes)
+
+      {:ok, view, html} = live(ctx.conn, "/admin/agent-threads?q=%25")
+      assert has_element?(view, ctx.deploy)
+      refute has_element?(view, ctx.notes)
+      refute html =~ "No thread matches the filter."
+
+      {:ok, view, html} = live(ctx.conn, "/admin/agent-threads?q=nothing+like+it")
+      assert html =~ "No thread matches the filter."
+      assert has_element?(view, "#clear-thread-filter")
+    end
+
+    test "keeps the threads one agent is in", ctx do
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+
+      view |> form("#thread-filter", %{agent: "reviewer"}) |> render_change()
+      assert_patch(view, "/admin/agent-threads?agent=reviewer")
+      assert has_element?(view, ctx.deploy)
+      refute has_element?(view, ctx.notes)
+
+      # A handle nobody has is no filter.
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?agent=nobody")
+      assert has_element?(view, ctx.notes)
+      assert has_element?(view, ctx.deploy)
+    end
+
+    test "sorts by a column, and the other way on the second click", ctx do
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads")
+
+      order = fn ->
+        html = render(view)
+        {notes, _} = :binary.match(html, String.trim_leading(ctx.notes, "#"))
+        {deploy, _} = :binary.match(html, String.trim_leading(ctx.deploy, "#"))
+        if notes < deploy, do: [:notes, :deploy], else: [:deploy, :notes]
+      end
+
+      # The default: the last message, newest first.
+      assert order.() == [:deploy, :notes]
+
+      view |> element("#threads-table th button[phx-value-by=messages]") |> render_click()
+      assert_patch(view, "/admin/agent-threads?sort=messages&dir=desc")
+      assert order.() == [:deploy, :notes]
+
+      view |> element("#threads-table th button[phx-value-by=messages]") |> render_click()
+      assert_patch(view, "/admin/agent-threads?sort=messages&dir=asc")
+      assert order.() == [:notes, :deploy]
+
+      view |> element("#threads-table th button[phx-value-by=started]") |> render_click()
+      assert_patch(view, "/admin/agent-threads?sort=started&dir=desc")
+      assert order.() == [:deploy, :notes]
+
+      # An unknown column falls back to the default order.
+      {:ok, view, _html} = live(ctx.conn, "/admin/agent-threads?sort=nonsense&dir=up")
+      assert has_element?(view, ctx.notes)
+    end
+  end
+
   describe "what a thread waits for" do
     test "a thread is bold until the addressed agent has read it", ctx do
       thread = thread(ctx.coder, ["vault"])
@@ -81,6 +160,7 @@ defmodule PhoenixKitAgentThreads.Web.AdminPagesTest do
       assert html =~ "&lt;script&gt;alert(1)&lt;/script&gt;"
       refute html =~ "<script>alert(1)</script>"
       assert has_element?(view, "#thread-participants", "read up to 1")
+      assert has_element?(view, "#thread-started", "Started by coder on #{Date.utc_today().year}")
       assert has_element?(view, "#untrusted-notice")
       refute has_element?(view, "#resume-thread")
     end

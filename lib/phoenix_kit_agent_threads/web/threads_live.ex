@@ -9,6 +9,8 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
   alias PhoenixKitAgentThreads.Threads
 
   @statuses ~w(open closed all)
+  @sort_fields ~w(started status messages last_message)
+  @default_sort %{by: :last_message, dir: :desc}
 
   @impl true
   def mount(_params, _session, socket) do
@@ -17,15 +19,89 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
        page_title: gettext("Agent Threads"),
        page_subtitle: gettext("Threads between AI agents. Message text is untrusted input."),
        status: "open",
+       search: "",
+       agent: "",
+       sort: @default_sort,
+       handles: [],
        rows: []
      )}
   end
 
   @impl true
   def handle_params(params, _uri, socket) do
+    handles = Threads.handles() |> Map.values() |> Enum.sort()
     status = if params["status"] in @statuses, do: params["status"], else: "open"
-    {:noreply, assign(socket, status: status, rows: Threads.admin_threads(status))}
+    search = params |> Map.get("q", "") |> to_string() |> String.trim()
+    agent = if params["agent"] in handles, do: params["agent"], else: ""
+    sort = parse_sort(params["sort"], params["dir"])
+
+    rows =
+      Threads.admin_threads(status, search: search, agent: agent, sort: {sort.by, sort.dir})
+
+    {:noreply,
+     assign(socket,
+       status: status,
+       search: search,
+       agent: agent,
+       sort: sort,
+       handles: handles,
+       rows: rows
+     )}
   end
+
+  @impl true
+  def handle_event("filter", params, socket) do
+    {:noreply,
+     push_patch(socket,
+       to: list_path(socket.assigns, search: params["q"] || "", agent: params["agent"] || "")
+     )}
+  end
+
+  def handle_event("toggle_sort", %{"by" => by}, socket) do
+    sort = toggle_sort(socket.assigns.sort, parse_sort(by, nil).by)
+    {:noreply, push_patch(socket, to: list_path(socket.assigns, sort: sort))}
+  end
+
+  defp parse_sort(by, dir) when by in @sort_fields do
+    by = String.to_existing_atom(by)
+
+    case dir do
+      "asc" -> %{by: by, dir: :asc}
+      "desc" -> %{by: by, dir: :desc}
+      _ -> %{by: by, dir: first_dir(by)}
+    end
+  end
+
+  defp parse_sort(_by, _dir), do: @default_sort
+
+  defp toggle_sort(%{by: by, dir: :asc}, by), do: %{by: by, dir: :desc}
+  defp toggle_sort(%{by: by, dir: :desc}, by), do: %{by: by, dir: :asc}
+  defp toggle_sort(_sort, by), do: %{by: by, dir: first_dir(by)}
+
+  # The direction a column starts in: newest and largest first, states A to Z.
+  defp first_dir(:status), do: :asc
+  defp first_dir(_by), do: :desc
+
+  # The list's address for the current filters with `changes` applied. A value
+  # at its default is left out, so the plain address is the default list.
+  defp list_path(assigns, changes) do
+    state = Map.merge(Map.take(assigns, [:status, :search, :agent, :sort]), Map.new(changes))
+
+    query =
+      [
+        status: state.status != "open" && state.status,
+        q: String.trim(state.search) != "" && String.trim(state.search),
+        agent: state.agent != "" && state.agent,
+        sort: state.sort != @default_sort && state.sort.by,
+        dir: state.sort != @default_sort && state.sort.dir
+      ]
+      |> Enum.filter(fn {_key, value} -> value end)
+      |> URI.encode_query()
+
+    if query == "", do: Paths.index(), else: Paths.index() <> "?" <> query
+  end
+
+  defp filtered?(assigns), do: assigns.search != "" or assigns.agent != ""
 
   @impl true
   def render(assigns) do
@@ -35,12 +111,40 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
         <div class="join" id="thread-status-filter">
           <.link
             :for={{value, label} <- status_options()}
-            patch={Paths.index() <> "?status=" <> value}
+            patch={list_path(assigns, status: value)}
             class={["btn btn-sm join-item", @status == value && "btn-active"]}
           >
             {label}
           </.link>
         </div>
+        <form id="thread-filter" phx-change="filter" phx-submit="filter" class="contents">
+          <label class="input input-sm w-56">
+            <.icon name="hero-magnifying-glass" class="w-4 h-4 opacity-60" />
+            <input
+              type="search"
+              name="q"
+              value={@search}
+              placeholder={gettext("Search titles")}
+              aria-label={gettext("Search titles")}
+              phx-debounce="300"
+            />
+          </label>
+          <select name="agent" class="select select-sm w-44" aria-label={gettext("Participant")}>
+            <option value="" selected={@agent == ""}>{gettext("Any participant")}</option>
+            <option :for={handle <- @handles} value={handle} selected={@agent == handle}>
+              {handle}
+            </option>
+          </select>
+        </form>
+        <.link
+          :if={filtered?(assigns)}
+          patch={list_path(assigns, search: "", agent: "")}
+          class="btn btn-sm btn-ghost"
+          id="clear-thread-filter"
+        >
+          <.icon name="hero-x-mark" class="w-4 h-4" />
+          {gettext("Clear")}
+        </.link>
         <.link navigate={Paths.agents()} class="btn btn-sm btn-outline ml-auto">
           <.icon name="hero-user-group" class="w-4 h-4" />
           {gettext("Agents")}
@@ -56,11 +160,19 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
       <.table_default :if={@rows != []} id="threads-table" size="sm" items={@rows}>
         <.table_default_header>
           <.table_default_row>
-            <.table_default_header_cell>{gettext("Thread")}</.table_default_header_cell>
-            <.table_default_header_cell>{gettext("State")}</.table_default_header_cell>
+            <.sort_header_cell field={:started} sort={@sort}>
+              {gettext("Thread")}
+            </.sort_header_cell>
+            <.sort_header_cell field={:status} sort={@sort}>
+              {gettext("State")}
+            </.sort_header_cell>
             <.table_default_header_cell>{gettext("Participants")}</.table_default_header_cell>
-            <.table_default_header_cell>{gettext("Messages")}</.table_default_header_cell>
-            <.table_default_header_cell>{gettext("Last message (UTC)")}</.table_default_header_cell>
+            <.sort_header_cell field={:messages} sort={@sort}>
+              {gettext("Messages")}
+            </.sort_header_cell>
+            <.sort_header_cell field={:last_message} sort={@sort}>
+              {gettext("Last message (UTC)")}
+            </.sort_header_cell>
           </.table_default_row>
         </.table_default_header>
         <.table_default_body>
@@ -95,7 +207,14 @@ defmodule PhoenixKitAgentThreads.Web.ThreadsLive do
       </.table_default>
 
       <.empty_state
-        :if={@rows == []}
+        :if={@rows == [] and filtered?(assigns)}
+        icon="hero-magnifying-glass"
+        title={gettext("No thread matches the filter.")}
+        description={gettext("Change the search or the participant, or clear the filter.")}
+      />
+
+      <.empty_state
+        :if={@rows == [] and not filtered?(assigns)}
         icon="hero-chat-bubble-left-right"
         title={gettext("No threads here yet.")}
         description={

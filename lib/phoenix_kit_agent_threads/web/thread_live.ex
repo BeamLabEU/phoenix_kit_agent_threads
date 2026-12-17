@@ -93,6 +93,12 @@ defmodule PhoenixKitAgentThreads.Web.ThreadLive do
         <span class="text-sm text-base-content/70">
           {ngettext("%{count} entry", "%{count} entries", @view.thread.message_count)}
         </span>
+        <span class="text-sm text-base-content/70" id="thread-started">
+          {gettext("Started by %{who} on %{time} UTC",
+            who: starter(@view.thread, @handles),
+            time: ThreadsLive.format_time(@view.thread.inserted_at)
+          )}
+        </span>
         <button
           :if={@view.thread.status == "paused"}
           type="button"
@@ -173,6 +179,11 @@ defmodule PhoenixKitAgentThreads.Web.ThreadLive do
   defp author(%{author_kind: "owner", author_uuid: nil}, _handles), do: gettext("owner")
 
   defp author(%{author_uuid: uuid}, handles),
+    do: Map.get(handles, uuid) || gettext("unknown")
+
+  defp starter(%{started_by_kind: "owner", started_by_uuid: nil}, _handles), do: gettext("owner")
+
+  defp starter(%{started_by_uuid: uuid}, handles),
     do: Map.get(handles, uuid) || gettext("unknown")
 
   defp addressed(%{addressed_to: uuids}, handles) do
