@@ -14,7 +14,7 @@ The design decisions, the build order and what is still open are in
 `README.md`. Read it before changing behaviour: most rules there are the
 owner's decisions, not implementation choices.
 
-- **Depends on:** `phoenix_kit` `>= 3.11.0 and < 4.0.0` (Hex),
+- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex),
   `phoenix_live_view`, `gettext`. No sibling `phoenix_kit_*` deps.
 - **Module key** `agent_threads`; settings prefix `agent_threads_`
   (`agent_threads_enabled`, `agent_threads_pause_total`,
@@ -61,7 +61,7 @@ owner's decisions, not implementation choices.
 - **Log domain changes without message text** (`PhoenixKit.Activity.log/3`,
   the key's owner as actor).
 - **The core floor is what the code may use.** `mix.lock` pins core at the
-  floor (3.11.0); update with `PHOENIX_KIT_FLOOR=1 mix deps.update --all`.
+  floor (3.13.0); update with `PHOENIX_KIT_FLOOR=1 mix deps.update --all`.
 
 ## Commands
 

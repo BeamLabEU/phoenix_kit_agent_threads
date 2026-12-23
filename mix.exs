@@ -68,8 +68,8 @@ defmodule PhoenixKitAgentThreads.MixProject do
   # PHOENIX_KIT_AI_PATH=../phoenix_kit_ai. Unset => the published pin, so
   # mix hex.publish is unaffected.
   #
-  # <APP>_FLOOR=1 resolves exactly the requirement's floor (`>= 3.5.0 and …`
-  # becomes `== 3.11.0`). mix.lock pins core at the floor so the suite proves
+  # <APP>_FLOOR=1 resolves exactly the requirement's floor (`>= 3.13.0 and …`
+  # becomes `== 3.13.0`). mix.lock pins core at the floor so the suite proves
   # the code against the oldest core it admits; a plain `mix deps.update --all`
   # moves it off. Update with `PHOENIX_KIT_FLOOR=1 mix deps.update --all`
   # instead (test/core_pin_conformance_test.exs fails on a lock off the floor).
@@ -96,9 +96,10 @@ defmodule PhoenixKitAgentThreads.MixProject do
   defp deps do
     [
       # PhoenixKit provides the Module behaviour and Settings API.
-      # Floor 3.11.0 (the machine API this module is built on), ceiling open through every
+      # Floor 3.13.0 (the core this module is built and tested against; the
+      # machine API it uses is there since 3.11.0), ceiling open through every
       # core 3.x (see test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.11.0 and < 4.0.0"),
+      pk_dep(:phoenix_kit, ">= 3.13.0 and < 4.0.0"),
       # Build MDEx's Rust NIF from source on OTP versions it ships no
       # compatible precompiled NIF for — same escape hatch core's mix.exs
       # carries: MDEx's force_build requires rustler itself, not just
