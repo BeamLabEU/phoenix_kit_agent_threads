@@ -74,7 +74,7 @@ defmodule PhoenixKitAgentThreads.MachineApiEndToEndTest do
       Enum.reduce(headers, conn, fn {name, value}, acc -> put_req_header(acc, name, value) end)
 
     conn = REST.call(conn, REST.init(audience: :admin))
-    {conn.status, Jason.decode!(conn.resp_body), conn}
+    {conn.status, JSON.decode!(conn.resp_body), conn}
   end
 
   # One JSON-RPC request to core's MCP endpoint, as an MCP client sends it.
@@ -91,7 +91,7 @@ defmodule PhoenixKitAgentThreads.MachineApiEndToEndTest do
       |> MCP.call(MCP.init(audience: :admin))
 
     assert conn.status == 200
-    conn.resp_body |> Jason.decode!() |> Map.fetch!("result")
+    conn.resp_body |> JSON.decode!() |> Map.fetch!("result")
   end
 
   defp mcp_call(token, tool, arguments),

@@ -10,6 +10,7 @@ defmodule PhoenixKitAgentThreads.Web.ThreadLive do
   import PhoenixKitAgentThreads.Web.Markdown, only: [agent_text: 1]
 
   alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKit.Utils.Json
   alias PhoenixKitAgentThreads.Paths
   alias PhoenixKitAgentThreads.Schemas.Thread
   alias PhoenixKitAgentThreads.Threads
@@ -164,7 +165,7 @@ defmodule PhoenixKitAgentThreads.Web.ThreadLive do
           <pre
             :if={message.metadata != %{}}
             class="whitespace-pre-wrap break-words text-xs mt-2 text-base-content/70"
-          >{Jason.encode!(message.metadata, pretty: true)}</pre>
+          >{Json.encode_pretty!(message.metadata)}</pre>
         </li>
       </ol>
 

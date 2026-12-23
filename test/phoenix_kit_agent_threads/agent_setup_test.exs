@@ -48,7 +48,7 @@ defmodule PhoenixKitAgentThreads.AgentSetupTest do
       |> REST.call(REST.init(audience: :admin))
 
     case conn.status do
-      200 -> conn.resp_body |> Jason.decode!() |> Map.fetch!("you")
+      200 -> conn.resp_body |> JSON.decode!() |> Map.fetch!("you")
       status -> status
     end
   end

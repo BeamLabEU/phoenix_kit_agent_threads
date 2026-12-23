@@ -55,6 +55,6 @@ config :phoenix_kit_agent_threads, PhoenixKitAgentThreads.Test.Endpoint,
   url: [host: "localhost"],
   render_errors: [formats: [html: PhoenixKitAgentThreads.Test.Layouts]]
 
-config :phoenix, :json_library, Jason
+config :phoenix, :json_library, JSON
 
 config :logger, level: :warning
